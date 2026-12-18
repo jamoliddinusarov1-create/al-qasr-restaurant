@@ -120,7 +120,10 @@ $("#dishes").addEventListener("click", e => {
 });
 dlg.addEventListener("click", e => { if (e.target === dlg || e.target.closest(".x")) dlg.close ? dlg.close() : dlg.removeAttribute("open"); });
 
-fetch("data/menu.json").then(r => r.json()).then(m => { st.menu = m; renderCats(); renderDishes(); })
+// Avval backend (/api/menu), ishlamasa statik fayl
+const getJson = u => fetch(u).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+getJson(CFG.menuEndpoint || "data/menu.json").catch(() => getJson("data/menu.json"))
+  .then(m => { m.dishes = m.dishes.filter(d => d.available !== false); st.menu = m; renderCats(); renderDishes(); })
   .catch(() => { $("#dishes").innerHTML = `<p class="empty">Menu could not be loaded.</p>`; });
 
 // ---------- gallery ----------
@@ -159,8 +162,9 @@ form.addEventListener("submit", async e => {
       msg.className = "msg ok"; msg.textContent = t("res.ok") + " " + t("res.demo");
     } else {
       const r = await fetch(CFG.bookingEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      if (!r.ok) throw new Error(r.status);
-      msg.className = "msg ok"; msg.textContent = t("res.ok");
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok || !out.ok) throw new Error(r.status);
+      msg.className = "msg ok"; msg.textContent = t("res.ok") + (out.demo ? " " + t("res.demo") : "");
     }
     form.reset(); $("#r-guests").value = 2;
   } catch (err) {

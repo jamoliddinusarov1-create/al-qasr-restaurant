@@ -1,36 +1,95 @@
-# Al Qasr — demo sayt
+# Al Qasr restorani: sayt va backend
 
-Oddiy statik sayt (HTML + CSS + JS, build kerak emas). Cloudflare Pages'da **bepul** ishlaydi.
-
-## Tuzilma
-Sayt fayllari `public/` papkasida (faqat shu papka internetga chiqadi).
-- `index.html` — sahifa
-- `css/style.css` — dizayn (qora + oltin)
-- `js/i18n.js` — UZ / RU / EN matnlari
-- `js/app.js` — menyu, qidiruv, filtrlar, galereya, bron formasi
-- `js/config.js` — Worker manzili, telefon, xarita
-- `data/menu.json` — **menyu** (taom, narx, porsiya, tarkib, belgilar). Taom qo'shish/o'zgartirish faqat shu faylda.
-- `img/` — rasmlar (Unsplash, bepul litsenziya; ro'yxat `img/CREDITS.txt`da)
-- `worker/` — bron formasini Telegram botga yuboruvchi Cloudflare Worker
-
-## Saytni bepul joylash (Cloudflare Workers, GitHub orqali)
-Sozlamalar `wrangler.jsonc` faylida. Cloudflare'da Settings → Build bo'limida:
-- Build command: bo'sh
-- Deploy command: `npx wrangler deploy`
-- Root directory: `/`
-
-`main` ga har bir push avtomatik joylanadi.
-
-## Telegram bron (ixtiyoriy, bepul)
-1. Telegram'da @BotFather → /newbot → token oling.
-2. Botga yozing yoki guruhga qo'shing, chat ID ni oling (masalan @userinfobot orqali).
-3. `cd worker && npx wrangler deploy`
-4. `npx wrangler secret put TELEGRAM_TOKEN` va `npx wrangler secret put TELEGRAM_CHAT_ID`
-5. Worker manzilini `js/config.js` dagi `bookingEndpoint` ga yozing.
-
-Bo'sh qoldirilsa, forma demo rejimda ishlaydi.
-
-## Lokal ko'rish
-`cd public && python3 -m http.server 8080` → http://localhost:8080
+Bu loyiha to'liq bepul ishlaydi: Cloudflare Workers (sayt va API), D1 (baza) va Telegram bot (bron xabarlari).
 
 Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
+
+## Nimalar bor
+
+| Qism | Vazifasi |
+|---|---|
+| `public/` | Sayt: menyu, 3 til, bron formasi |
+| `public/admin/` | Admin panel (`/admin`): bronlarni ko'rish, menyu va narxlarni tahrirlash |
+| `src/index.js` | Backend (API): menyu, bron, admin |
+| `migrations/` | Baza jadvallari |
+| `seed/seed.sql` | Boshlang'ich menyu (53 taom) |
+| `.dev.vars.example` | Sozlamalar namunasi (Telegram token, chat ID, admin parol) |
+
+## Noutbukda ishga tushirish (VS Code)
+
+Kompyuteringizda **Node.js 20 yoki undan yangi versiyasi** o'rnatilgan bo'lishi kerak: https://nodejs.org
+
+1. Papkani VS Code'da oching, so'ng **Terminal → New Terminal** ni tanlang.
+2. Kerakli paketlarni o'rnating:
+   ```
+   npm install
+   ```
+3. Sozlamalar faylini yarating:
+   ```
+   cp .dev.vars.example .dev.vars
+   ```
+   (Windows'da: `copy .dev.vars.example .dev.vars`)
+   `.dev.vars` faylini oching va Telegram token, chat ID hamda admin parolni yozing (pastdagi yo'riqnomaga qarang).
+4. Bazani tayyorlang (jadvallar va menyu):
+   ```
+   npm run setup
+   ```
+5. Saytni ishga tushiring:
+   ```
+   npm run dev
+   ```
+   Brauzerda oching:
+   - Sayt: http://localhost:8787
+   - Admin panel: http://localhost:8787/admin
+
+Terminalda to'xtatish uchun `Ctrl + C` ni bosing.
+
+## Telegram bot token va chat ID olish
+
+**Token:**
+1. Telegram'da **@BotFather** ni oching va `/newbot` deb yozing.
+2. Botga nom bering, masalan `Al Qasr Bron`, keyin username bering (oxiri `bot` bilan tugashi kerak), masalan `alqasr_bron_bot`.
+3. BotFather sizga `7712345678:AAH...` ko'rinishidagi token beradi. Uni `.dev.vars` ichidagi `TELEGRAM_TOKEN=` qatoriga yozing.
+
+**Chat ID (xabarlar kimga kelishi):**
+- *O'zingizga kelishi uchun:* yangi botingizga `/start` deb yozing. Keyin **@userinfobot** ga `/start` deb yozsangiz, u sizning ID raqamingizni beradi, masalan `123456789`.
+- *Guruhga kelishi uchun:* guruh yarating va botni unga qo'shing. Guruhda biror xabar yozing, so'ng brauzerda `https://api.telegram.org/bot<TOKEN>/getUpdates` manzilini oching. U yerdagi `"chat":{"id":-100...}` raqami guruhning ID si bo'ladi (minus belgisi bilan birga yoziladi).
+
+Raqamni `TELEGRAM_CHAT_ID=` qatoriga yozing va `npm run dev` ni qayta ishga tushiring. Admin paneldagi **"Telegram sinovi"** tugmasini bossangiz, botdan sinov xabari kelishi kerak.
+
+## Admin panel
+
+`/admin` sahifasiga kirib, `.dev.vars` faylidagi `ADMIN_PASSWORD` parolini kiriting.
+- **Bronlar** bo'limida bronlarni tasdiqlash, bajarilgan yoki bekor qilingan deb belgilash va o'chirish mumkin.
+- **Menyu** bo'limida narxni o'zgartirib Enter bosasiz. "Bor" belgisini olib tashlasangiz, taom saytdan yashiriladi. Shu yerda taomni tahrirlash yoki yangi taom qo'shish ham mumkin.
+
+## Foydali buyruqlar
+
+| Buyruq | Vazifasi |
+|---|---|
+| `npm run dev` | Saytni lokal ishga tushirish |
+| `npm run setup` | Bazani yaratish va menyuni yuklash |
+| `npm run db:seed` | Menyuni boshlang'ich holatiga qaytarish |
+| `npm run db:reset` | Bazani butunlay tozalab, qaytadan yaratish (bronlar ham o'chadi) |
+| `npm run seed:build` | `public/data/menu.json` dan `seed/seed.sql` ni qayta yaratish |
+
+## Internetdagi sayt (Cloudflare)
+
+GitHub'dagi `main` branchiga yuborilgan har bir o'zgarish Cloudflare'da avtomatik joylanadi (Deploy command: `npx wrangler deploy`).
+
+Internetdagi sayt hozircha **bazasiz** ishlaydi: menyu `public/data/menu.json` faylidan olinadi. Bron formasi esa Telegram'ga xabar yuboradi, lekin buning uchun quyidagi secret'larni qo'shish kerak. Ular qo'shilmaguncha forma demo rejimda ishlaydi.
+
+**Telegram'ni internetdagi saytga ulash:** Cloudflare → Workers & Pages → al-qasr-restaurant → **Settings → Variables and Secrets** bo'limiga kiring. U yerga `TELEGRAM_TOKEN` va `TELEGRAM_CHAT_ID` ni **Secret** turida qo'shing, so'ng saqlang.
+
+**Bazani internetda ham yoqish (keyinroq, mijoz rozi bo'lganda):**
+1. `npx wrangler login`
+2. `npx wrangler d1 create alqasr-db` buyrug'ini bering. U `database_id` beradi.
+3. `wrangler.jsonc` faylida `"env"` blokidagi `d1_databases` ni yuqori darajaga ko'chiring va haqiqiy `database_id` ni yozing.
+4. `npx wrangler d1 migrations apply alqasr-db --remote`, so'ng `npx wrangler d1 execute alqasr-db --remote --file=seed/seed.sql`
+5. Cloudflare'da `ADMIN_PASSWORD` secret'ini qo'shing va o'zgarishni GitHub'ga push qiling.
+
+Hammasi Cloudflare'ning bepul tarifida ishlaydi: kuniga 100 000 so'rov va 5 GB gacha D1 baza.
+
+## Rasmlar
+
+Taom rasmlari Unsplash'dan olingan, bepul litsenziyada (ro'yxati `CREDITS.txt` da). Narxlar va taomlar taxminiy, demo uchun qo'yilgan.

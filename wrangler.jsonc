@@ -1,12 +1,29 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "al-qasr-restaurant",
+  "main": "src/index.js",
   "compatibility_date": "2025-01-01",
-  // Faqat statik sayt: index.html, css, js, data, img
+
+  // Statik sayt (public/). /api/* so'rovlari avval Worker'ga keladi.
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
   },
+
   "workers_dev": true,
-  "preview_urls": false
+  "preview_urls": false,
+  "observability": { "enabled": true },
+
+  // Noutbukda ishlatish uchun: D1 baza bilan (npm run dev).
+  // Internetdagi sayt hozircha bazasiz ishlaydi: menyu public/data/menu.json dan,
+  // bronlar esa Telegram'ga boradi (secret'lar qo'shilsa). README ga qarang.
+  "env": {
+    "local": {
+      "d1_databases": [
+        { "binding": "DB", "database_name": "alqasr-db", "database_id": "local-alqasr-db", "migrations_dir": "migrations" }
+      ]
+    }
+  }
 }

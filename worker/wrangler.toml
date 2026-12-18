@@ -1,7 +1,0 @@
-name = "alqasr-booking"
-main = "telegram-worker.js"
-compatibility_date = "2026-12-01"
-
-[vars]
-# Saytingiz manzili (CORS uchun). Sinov paytida "*" qoldirish mumkin.
-ALLOWED_ORIGIN = "*"

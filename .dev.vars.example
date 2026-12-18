@@ -1,0 +1,11 @@
+# Bu faylni nusxalab .dev.vars deb nomlang va qiymatlarni yozing.
+# .dev.vars GitHub'ga yuklanmaydi (maxfiy).
+
+# @BotFather bergan token, masalan: 7712345678:AAH...
+TELEGRAM_TOKEN=
+
+# Bron xabarlari keladigan chat yoki guruh ID, masalan: 123456789 yoki -1001234567890
+TELEGRAM_CHAT_ID=
+
+# /admin paneliga kirish paroli
+ADMIN_PASSWORD=alqasr2026
