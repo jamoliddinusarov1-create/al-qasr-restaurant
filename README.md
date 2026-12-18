@@ -3,6 +3,7 @@
 Oddiy statik sayt (HTML + CSS + JS, build kerak emas). Cloudflare Pages'da **bepul** ishlaydi.
 
 ## Tuzilma
+Sayt fayllari `public/` papkasida (faqat shu papka internetga chiqadi).
 - `index.html` — sahifa
 - `css/style.css` — dizayn (qora + oltin)
 - `js/i18n.js` — UZ / RU / EN matnlari
@@ -12,10 +13,13 @@ Oddiy statik sayt (HTML + CSS + JS, build kerak emas). Cloudflare Pages'da **bep
 - `img/` — rasmlar (Unsplash, bepul litsenziya; ro'yxat `img/CREDITS.txt`da)
 - `worker/` — bron formasini Telegram botga yuboruvchi Cloudflare Worker
 
-## Saytni bepul joylash (Cloudflare Pages)
-1. dash.cloudflare.com → Workers & Pages → Create → Pages → "Upload assets".
-2. Shu papkani (worker/ siz) yuklang. Manzil: `https://<nom>.pages.dev`.
-3. GitHub bilan ulasangiz, har bir o'zgarish avtomatik joylanadi.
+## Saytni bepul joylash (Cloudflare Workers, GitHub orqali)
+Sozlamalar `wrangler.jsonc` faylida. Cloudflare'da Settings → Build bo'limida:
+- Build command: bo'sh
+- Deploy command: `npx wrangler deploy`
+- Root directory: `/`
+
+`main` ga har bir push avtomatik joylanadi.
 
 ## Telegram bron (ixtiyoriy, bepul)
 1. Telegram'da @BotFather → /newbot → token oling.
@@ -27,4 +31,4 @@ Oddiy statik sayt (HTML + CSS + JS, build kerak emas). Cloudflare Pages'da **bep
 Bo'sh qoldirilsa, forma demo rejimda ishlaydi.
 
 ## Lokal ko'rish
-`python3 -m http.server 8080` → http://localhost:8080
+`cd public && python3 -m http.server 8080` → http://localhost:8080

@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "al-qasr-restaurant",
+  "compatibility_date": "2025-01-01",
+  // Faqat statik sayt: index.html, css, js, data, img
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": false
+}
