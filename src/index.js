@@ -84,7 +84,7 @@ async function reserve(req, env) {
   if (r.name.length < 2) errors.push("name");
   if (r.phone.replace(/\D/g, "").length < 9) errors.push("phone");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) errors.push("date");
-  if (!/^\d{2}:\d{2}$/.test(r.time)) errors.push("time");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)) errors.push("time");
   if (errors.length) return json({ ok: false, error: "invalid", fields: errors }, 400);
 
   let id = null;
@@ -100,7 +100,7 @@ async function reserve(req, env) {
     `🍽 <b>Yangi bron${id ? " #" + id : ""} — Al Qasr</b>`,
     `👤 ${htmlEsc(r.name)}`,
     `📞 ${htmlEsc(r.phone)}`,
-    `📅 ${r.date}  ⏰ ${r.time}`,
+    `📅 ${r.date.split("-").reverse().join("/")}  ⏰ ${r.time}`,
     `👥 Mehmonlar: ${r.guests}`,
     `🏷 ${TYPES[r.type]}`,
     r.comment ? `💬 ${htmlEsc(r.comment)}` : "",

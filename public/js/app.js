@@ -17,7 +17,7 @@ function applyLang() {
   $$("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
   $$("[data-ph]").forEach(el => { el.placeholder = t(el.dataset.ph); });
   $$(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-  renderCats(); renderDishes(); renderGallery();
+  renderCats(); renderDishes(); renderGallery(); fillTimes();
 }
 
 $$(".langs button").forEach(b => b.addEventListener("click", () => {
@@ -145,8 +145,33 @@ $("#showmap").addEventListener("click", () => {
 
 // ---------- reservation ----------
 const form = $("#rform"), msg = $("#rmsg"), send = $("#rsend");
-const d0 = new Date(); const pad = n => String(n).padStart(2, "0");
-$("#r-date").min = `${d0.getFullYear()}-${pad(d0.getMonth() + 1)}-${pad(d0.getDate())}`;
+const pad = n => String(n).padStart(2, "0");
+const dateIn = $("#r-date"), timeIn = $("#r-time");
+
+// Vaqt: 24 soatlik, har 30 daqiqada, 09:00 – 22:30
+function fillTimes() {
+  const cur = timeIn.value;
+  let o = `<option value="">${esc(t("res.timepick"))}</option>`;
+  for (let h = 9; h <= 22; h++) for (const m of ["00", "30"]) o += `<option value="${pad(h)}:${m}">${pad(h)}:${m}</option>`;
+  timeIn.innerHTML = o; timeIn.value = cur;
+}
+
+// Sana: KK/OO/YYYY, raqam yozilganda "/" o'zi qo'yiladi
+dateIn.addEventListener("input", e => {
+  if (e.inputType && e.inputType.startsWith("delete")) return;
+  const d = dateIn.value.replace(/\D/g, "").slice(0, 8);
+  dateIn.value = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+});
+// "24/12/2026" -> "2026-12-24" (noto'g'ri yoki o'tgan sana bo'lsa null)
+function parseDate(v) {
+  const m = v.trim().match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/); if (!m) return null;
+  const [dd, mm, yy] = [+m[1], +m[2], +m[3]];
+  const d = new Date(yy, mm - 1, dd);
+  if (d.getFullYear() !== yy || d.getMonth() !== mm - 1 || d.getDate() !== dd) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  if (d < today || yy > today.getFullYear() + 1) return null;
+  return `${yy}-${pad(mm)}-${pad(dd)}`;
+}
 
 form.addEventListener("submit", async e => {
   e.preventDefault();
@@ -154,7 +179,9 @@ form.addEventListener("submit", async e => {
   $$("#rform [required]").forEach(i => { const bad = !i.value.trim() || !i.checkValidity(); i.setAttribute("aria-invalid", bad); if (bad) ok = false; });
   const phone = $("#r-phone"); if (phone.value.replace(/\D/g, "").length < 9) { phone.setAttribute("aria-invalid", true); ok = false; }
   if (!ok) { msg.className = "msg err"; msg.textContent = t("res.invalid"); return; }
-  const data = Object.fromEntries(new FormData(form)); data.lang = lang;
+  const iso = parseDate(dateIn.value);
+  if (!iso) { dateIn.setAttribute("aria-invalid", true); msg.className = "msg err"; msg.textContent = t("res.baddate"); dateIn.focus(); return; }
+  const data = Object.fromEntries(new FormData(form)); data.lang = lang; data.date = iso;
   msg.className = "msg"; msg.textContent = t("res.sending"); send.disabled = true;
   try {
     if (!CFG.bookingEndpoint) {

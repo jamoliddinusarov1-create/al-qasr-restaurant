@@ -10,6 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0c0a07;--bg2:#15110b;--card:#1b160e;--line:#3a2f1c;--ink:#f4ecdc;--mut:#b5a68a;--gold:#d4a845;--gold2:#f2d27a;--red:#d9573b;--green:#7fb069}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Manrope,system-ui,sans-serif}
 h1,h2{font-family:"Playfair Display",Georgia,serif;color:var(--gold2);margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -56,6 +57,14 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
 .checks{display:flex;flex-wrap:wrap;gap:6px 16px}
 .checks label{display:flex;gap:6px;align-items:center;color:var(--ink);font-weight:500}
 .checks input{width:18px;height:18px;min-height:0;accent-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:4px 0 22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.stat[aria-pressed=true]{border-color:var(--gold)}
+.stat b{display:block;font:700 34px "Playfair Display",serif;color:var(--gold2);line-height:1.1}
+.stat span{color:var(--mut);font-size:14px}
+.res.today{border-color:var(--gold)}
+.when{font-weight:700;color:var(--gold2)}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#1a1206;font-weight:700;padding:10px 18px;border-radius:999px;display:none;z-index:20}
 @media(max-width:640px){.g3,.g2{grid-template-columns:1fr}.res{grid-template-columns:1fr}.res .act{justify-content:flex-start}
  .mt thead{display:none}.mt tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)}.mt td{border:0;padding:3px 0}.mt td.cat{grid-column:1/-1}}
@@ -87,14 +96,16 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
 
 <main class="wrap">
   <section id="tab-res">
+    <div class="stats" id="stats"></div>
     <div class="row">
-      <h2 style="margin-right:auto">Bronlar</h2>
-      <select id="rfilter" aria-label="Holat">
-        <option value="">Hammasi</option><option value="new">Yangi</option><option value="confirmed">Tasdiqlangan</option>
-        <option value="done">Bajarilgan</option><option value="cancelled">Bekor qilingan</option>
+      <h2 style="margin-right:auto" id="rtitle">Kelgusi bronlar</h2>
+      <select id="rfilter" aria-label="Ko'rinish">
+        <option value="upcoming">Kelgusi (bugundan boshlab)</option><option value="today">Bugun</option><option value="new">Yangi (tasdiqlanmagan)</option>
+        <option value="confirmed">Tasdiqlangan</option><option value="done">Kelganlar</option><option value="cancelled">Bekor qilingan</option><option value="all">Hammasi</option>
       </select>
       <button class="btn sm" type="button" id="rreload">Yangilash</button>
     </div>
+    <p class="muted" id="rupd" style="font-size:13px;margin-top:-6px"></p>
     <div class="cards" id="rlist"></div>
   </section>
 
@@ -159,7 +170,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const TYPES = { table: "Oddiy stol", family: "Oilaviy xona", vip: "VIP xona", banquet: "Banket" };
-const ST = { new: "Yangi", confirmed: "Tasdiqlangan", done: "Bajarilgan", cancelled: "Bekor qilingan" };
+const ST = { new: "Yangi", confirmed: "Tasdiqlangan", done: "Keldi", cancelled: "Bekor qilingan" };
 let pass = "", menu = null, editId = null;
 try { pass = sessionStorage.getItem("aq-admin") || ""; } catch (e) {}
 
@@ -177,8 +188,8 @@ async function api(path, opts = {}) {
 function logout() { pass = ""; try { sessionStorage.removeItem("aq-admin"); } catch (e) {} $("#app").hidden = true; $("#login").hidden = false; }
 
 async function start() {
-  try { await api("/api/admin/ping"); } catch (e) { $("#lerr").textContent = pass ? e.message : ""; logout(); return; }
-  $("#login").hidden = true; $("#app").hidden = false;
+  try { await api("/api/admin/ping"); } catch (e) { const m = e.message; logout(); $("#lerr").textContent = m; return; }
+  $("#login").hidden = true; $("#app").hidden = false; $("#pass").value = ""; $("#lerr").textContent = "";
   loadRes(); loadMenu();
 }
 
@@ -200,30 +211,58 @@ $("#tgtest").addEventListener("click", async () => {
 });
 
 // ---------- reservations ----------
+let resAll = [];
+const pad = n => String(n).padStart(2, "0");
+const localISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const fmtDate = iso => iso ? iso.split("-").reverse().join("/") : "";
+// created_at UTC -> Toshkent vaqti (UTC+5)
+const fmtCreated = s => { const d = new Date(s.replace(" ", "T") + "Z"); d.setUTCHours(d.getUTCHours() + 5); return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; };
+const TITLES = { upcoming: "Kelgusi bronlar", today: "Bugungi bronlar", new: "Yangi bronlar", confirmed: "Tasdiqlangan", done: "Kelganlar", cancelled: "Bekor qilingan", all: "Barcha bronlar" };
+
 async function loadRes() {
-  const s = $("#rfilter").value;
   try {
-    const d = await api("/api/admin/reservations" + (s ? "?status=" + s : ""));
-    $("#rlist").innerHTML = d.reservations.length ? d.reservations.map(r => `
-      <article class="res">
+    resAll = (await api("/api/admin/reservations")).reservations;
+    $("#rupd").textContent = "Yangilandi: " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }) + " · har 30 soniyada o'zi yangilanadi";
+    renderRes();
+  } catch (e) { $("#rlist").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+function renderRes() {
+  const today = localISO(new Date()), tm = new Date(); tm.setDate(tm.getDate() + 1); const tomorrow = localISO(tm);
+  const active = r => r.status === "new" || r.status === "confirmed";
+  const todayList = resAll.filter(r => r.date === today && active(r));
+  const stats = [
+    ["new", resAll.filter(r => r.status === "new").length, "Yangi, tasdiqlanmagan"],
+    ["today", todayList.length, "Bugungi bronlar"],
+    ["today", todayList.reduce((a, r) => a + (+r.guests || 0), 0), "Bugun keladigan mehmonlar"],
+    ["upcoming", resAll.filter(r => r.date === tomorrow && active(r)).length, "Ertangi bronlar"],
+  ];
+  const f = $("#rfilter").value;
+  $("#stats").innerHTML = stats.map(([k, n, l]) => `<button type="button" class="stat" data-f="${k}" aria-pressed="${k === f}"><b>${n}</b><span>${l}</span></button>`).join("");
+  $("#rtitle").textContent = TITLES[f];
+  let list = resAll.filter(r =>
+    f === "all" ? true : f === "upcoming" ? r.date >= today && active(r) : f === "today" ? r.date === today && active(r) : r.status === f);
+  if (f === "upcoming" || f === "today") list.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $("#rlist").innerHTML = list.length ? list.map(r => `
+      <article class="res ${r.date === today ? "today" : ""}">
         <div>
-          <b>#${r.id} ${esc(r.name)}</b> <span class="pill s-${esc(r.status)}">${esc(ST[r.status] || r.status)}</span>
+          <b>${esc(r.name)}</b> <span class="pill s-${esc(r.status)}">${esc(ST[r.status] || r.status)}</span>
+          <div class="when">${r.date === today ? "Bugun" : r.date === tomorrow ? "Ertaga" : esc(fmtDate(r.date))}, soat ${esc(r.time)} · ${r.guests} kishi · ${esc(TYPES[r.type] || r.type)}</div>
           <div><a href="tel:${esc(r.phone)}" style="color:var(--gold2)">${esc(r.phone)}</a></div>
-          <div class="meta">${esc(r.date)} · ${esc(r.time)} · ${r.guests} kishi · ${esc(TYPES[r.type] || r.type)} · ${esc(r.lang).toUpperCase()}${r.tg_sent ? " · Telegram ✓" : ""}</div>
           ${r.comment ? `<div class="meta">💬 ${esc(r.comment)}</div>` : ""}
-          <div class="meta" style="font-size:12px">Yuborilgan: ${esc(r.created_at)} UTC</div>
+          <div class="meta" style="font-size:12px">#${r.id} · ${esc(fmtDate(r.date))} · Yuborilgan: ${esc(fmtCreated(r.created_at))} · ${esc(r.lang).toUpperCase()}${r.tg_sent ? " · Telegram ✓" : ""}</div>
         </div>
         <div class="act">
           ${r.status !== "confirmed" ? `<button class="btn sm" data-st="confirmed" data-id="${r.id}">Tasdiqlash</button>` : ""}
-          ${r.status !== "done" ? `<button class="btn sm" data-st="done" data-id="${r.id}">Bajarildi</button>` : ""}
+          ${r.status !== "done" ? `<button class="btn sm" data-st="done" data-id="${r.id}">Keldi</button>` : ""}
           ${r.status !== "cancelled" ? `<button class="btn sm red" data-st="cancelled" data-id="${r.id}">Bekor</button>` : ""}
           <button class="btn sm red" data-del="${r.id}" title="O'chirish">✕</button>
         </div>
-      </article>`).join("") : `<p class="muted">Hozircha bron yo'q.</p>`;
-  } catch (e) { $("#rlist").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+      </article>`).join("") : `<p class="muted">Bu bo'limda bron yo'q.</p>`;
 }
-$("#rfilter").addEventListener("change", loadRes);
+$("#rfilter").addEventListener("change", renderRes);
 $("#rreload").addEventListener("click", loadRes);
+$("#stats").addEventListener("click", e => { const b = e.target.closest(".stat"); if (b) { $("#rfilter").value = b.dataset.f; renderRes(); } });
+setInterval(() => { if (pass && !$("#app").hidden && !document.hidden) loadRes(); }, 30000);
 $("#rlist").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
   try {

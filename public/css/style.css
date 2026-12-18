@@ -205,3 +205,6 @@ svg{fill:currentColor}
   .ic{width:22px;height:22px}
   .cat-h{font-size:22px}
 }
+
+.form .hint{font-weight:500;font-size:13px;color:var(--mut)}
+.form select#r-time{appearance:auto}

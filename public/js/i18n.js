@@ -1,5 +1,6 @@
 window.I18N = {
 uz:{
+ "res.dateph":"KK/OO/YYYY","res.datehint":"Namuna: 24/12/2026","res.timehint":"24 soatlik vaqt, 09:00 – 22:30","res.timepick":"Vaqtni tanlang","res.baddate":"Sanani KK/OO/YYYY ko'rinishida yozing, masalan 24/12/2026. O'tib ketgan sana bo'lmasin.",
  "nav.menu":"Menyu","nav.about":"Biz haqimizda","nav.banquets":"Banketlar","nav.reserve":"Bron","nav.contacts":"Aloqa",
  "hero.kicker":"Oilaviy restoran · Termiz",
  "hero.title":"Haqiqiy surxoncha taomlar, saroydagidek mehmondo'stlik",
@@ -27,6 +28,7 @@ uz:{
  "foot.note":"© 2026 Al Qasr, Termiz. Demo sayt: taomlar, narxlar va rasmlar taxminiy."
 },
 ru:{
+ "res.dateph":"ДД/ММ/ГГГГ","res.datehint":"Пример: 24/12/2026","res.timehint":"24-часовой формат, 09:00 – 22:30","res.timepick":"Выберите время","res.baddate":"Введите дату в формате ДД/ММ/ГГГГ, например 24/12/2026. Дата не должна быть в прошлом.",
  "nav.menu":"Меню","nav.about":"О нас","nav.banquets":"Банкеты","nav.reserve":"Бронь","nav.contacts":"Контакты",
  "hero.kicker":"Семейный ресторан · Термез",
  "hero.title":"Настоящая сурхандарьинская кухня и дворцовое гостеприимство",
@@ -54,6 +56,7 @@ ru:{
  "foot.note":"© 2026 Al Qasr, Термез. Демо-сайт: блюда, цены и фото приблизительные."
 },
 en:{
+ "res.dateph":"DD/MM/YYYY","res.datehint":"Example: 24/12/2026","res.timehint":"24-hour time, 09:00 – 22:30","res.timepick":"Choose a time","res.baddate":"Enter the date as DD/MM/YYYY, e.g. 24/12/2026. It can't be in the past.",
  "nav.menu":"Menu","nav.about":"About","nav.banquets":"Banquets","nav.reserve":"Book","nav.contacts":"Contacts",
  "hero.kicker":"Family restaurant · Termez",
  "hero.title":"Authentic Surkhandarya cuisine with palace-style hospitality",

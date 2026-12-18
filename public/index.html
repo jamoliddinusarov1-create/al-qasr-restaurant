@@ -138,8 +138,8 @@
         <label><span data-i="res.phone">Telefon</span><input id="r-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+998 __ ___ __ __"></label>
       </div>
       <div class="row three">
-        <label><span data-i="res.date">Sana</span><input id="r-date" name="date" type="date" required></label>
-        <label><span data-i="res.time">Vaqt</span><input id="r-time" name="time" type="time" min="09:00" max="22:30" required></label>
+        <label><span data-i="res.date">Sana</span><input id="r-date" name="date" type="text" inputmode="numeric" maxlength="10" placeholder="KK/OO/YYYY" data-ph="res.dateph" autocomplete="off" required aria-describedby="r-date-hint"><small class="hint" id="r-date-hint" data-i="res.datehint">Namuna: 24/12/2026</small></label>
+        <label><span data-i="res.time">Vaqt</span><select id="r-time" name="time" required aria-describedby="r-time-hint"></select><small class="hint" id="r-time-hint" data-i="res.timehint">24 soatlik vaqt, 09:00 – 22:30</small></label>
         <label><span data-i="res.guests">Mehmonlar</span><input id="r-guests" name="guests" type="number" min="1" max="200" value="2" required></label>
       </div>
       <label><span data-i="res.type">Bron turi</span>
