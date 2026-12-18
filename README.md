@@ -32,3 +32,5 @@ Bo'sh qoldirilsa, forma demo rejimda ishlaydi.
 
 ## Lokal ko'rish
 `cd public && python3 -m http.server 8080` → http://localhost:8080
+
+Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
