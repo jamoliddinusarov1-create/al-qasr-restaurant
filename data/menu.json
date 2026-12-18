@@ -1,0 +1,1240 @@
+{
+ "currency": "UZS",
+ "note": "Demo: taomlar, narxlar va rasmlar taxminiy.",
+ "categories": [
+  {
+   "id": "salads",
+   "name": {
+    "uz": "Salatlar",
+    "ru": "Салаты",
+    "en": "Salads"
+   }
+  },
+  {
+   "id": "soups",
+   "name": {
+    "uz": "Sho'rvalar",
+    "ru": "Супы",
+    "en": "Soups"
+   }
+  },
+  {
+   "id": "hot",
+   "name": {
+    "uz": "Issiq taomlar",
+    "ru": "Горячие блюда",
+    "en": "Main dishes"
+   }
+  },
+  {
+   "id": "kebabs",
+   "name": {
+    "uz": "Kaboblar",
+    "ru": "Шашлыки",
+    "en": "Kebabs & grill"
+   }
+  },
+  {
+   "id": "desserts",
+   "name": {
+    "uz": "Shirinliklar",
+    "ru": "Десерты",
+    "en": "Desserts"
+   }
+  },
+  {
+   "id": "drinks",
+   "name": {
+    "uz": "Ichimliklar",
+    "ru": "Напитки",
+    "en": "Drinks"
+   }
+  }
+ ],
+ "dishes": [
+  {
+   "id": 1,
+   "category": "salads",
+   "image": "img/dishes/achichuk.jpg",
+   "name": {
+    "uz": "Achchiq-chuchuk",
+    "ru": "Ачичук",
+    "en": "Achichuk salad"
+   },
+   "ingredients": {
+    "uz": "Pomidor, piyoz, bodring, rayhon, qalampir",
+    "ru": "Помидоры, лук, огурцы, базилик, перец",
+    "en": "Tomatoes, onion, cucumber, basil, chili"
+   },
+   "portion": "250 g",
+   "price": 22000,
+   "halal": true,
+   "tags": [
+    "veg",
+    "spicy"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 2,
+   "category": "salads",
+   "image": "img/dishes/greek.jpg",
+   "name": {
+    "uz": "Grek salati",
+    "ru": "Греческий салат",
+    "en": "Greek salad"
+   },
+   "ingredients": {
+    "uz": "Pomidor, bodring, bolgar qalampiri, brinza, zaytun, zaytun moyi",
+    "ru": "Помидоры, огурцы, болгарский перец, брынза, маслины, оливковое масло",
+    "en": "Tomato, cucumber, bell pepper, feta, olives, olive oil"
+   },
+   "portion": "280 g",
+   "price": 38000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 3,
+   "category": "salads",
+   "image": "img/dishes/caesar.jpg",
+   "name": {
+    "uz": "Sezar tovuq bilan",
+    "ru": "Цезарь с курицей",
+    "en": "Chicken Caesar"
+   },
+   "ingredients": {
+    "uz": "Aysberg, grilda tovuq, parmezan, kruton, Sezar sousi",
+    "ru": "Айсберг, курица гриль, пармезан, крутоны, соус Цезарь",
+    "en": "Iceberg, grilled chicken, parmesan, croutons, Caesar dressing"
+   },
+   "portion": "300 g",
+   "price": 45000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten",
+    "dairy",
+    "egg"
+   ]
+  },
+  {
+   "id": 4,
+   "category": "salads",
+   "image": "img/dishes/olivier.jpg",
+   "name": {
+    "uz": "Poytaxt salati",
+    "ru": "Столичный салат",
+    "en": "Stolichny salad"
+   },
+   "ingredients": {
+    "uz": "Mol go'shti, kartoshka, tuxum, bodring, no'xat, mayonez",
+    "ru": "Говядина, картофель, яйцо, огурцы, горошек, майонез",
+    "en": "Beef, potato, egg, pickles, green peas, mayonnaise"
+   },
+   "portion": "250 g",
+   "price": 35000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "egg"
+   ]
+  },
+  {
+   "id": 5,
+   "category": "salads",
+   "image": "img/dishes/veg.jpg",
+   "name": {
+    "uz": "Bahor salati",
+    "ru": "Весенний салат",
+    "en": "Spring salad"
+   },
+   "ingredients": {
+    "uz": "Bodring, rediska, ko'katlar, qatiq sousi",
+    "ru": "Огурцы, редис, зелень, соус из катыка",
+    "en": "Cucumber, radish, fresh herbs, yogurt dressing"
+   },
+   "portion": "250 g",
+   "price": 26000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 6,
+   "category": "salads",
+   "image": "img/dishes/tongue.jpg",
+   "name": {
+    "uz": "Til salati",
+    "ru": "Салат с языком",
+    "en": "Beef tongue salad"
+   },
+   "ingredients": {
+    "uz": "Mol tili, bodring, qo'ziqorin, tuxum, ko'katlar",
+    "ru": "Говяжий язык, огурцы, грибы, яйцо, зелень",
+    "en": "Beef tongue, cucumber, mushrooms, egg, herbs"
+   },
+   "portion": "250 g",
+   "price": 48000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": [
+    "egg"
+   ]
+  },
+  {
+   "id": 7,
+   "category": "salads",
+   "image": "img/dishes/eggplant.jpg",
+   "name": {
+    "uz": "Baqlajon salati",
+    "ru": "Салат из баклажанов",
+    "en": "Crispy eggplant salad"
+   },
+   "ingredients": {
+    "uz": "Qovurilgan baqlajon, pomidor, sarimsoq, shirin-achchiq sous",
+    "ru": "Жареные баклажаны, помидоры, чеснок, кисло-сладкий соус",
+    "en": "Fried eggplant, tomato, garlic, sweet chili sauce"
+   },
+   "portion": "250 g",
+   "price": 34000,
+   "halal": true,
+   "tags": [
+    "veg",
+    "spicy"
+   ],
+   "allergens": [
+    "gluten"
+   ]
+  },
+  {
+   "id": 8,
+   "category": "salads",
+   "image": "img/dishes/olivier.jpg",
+   "name": {
+    "uz": "Olivye",
+    "ru": "Оливье",
+    "en": "Olivier salad"
+   },
+   "ingredients": {
+    "uz": "Tovuq, kartoshka, sabzi, tuxum, bodring, mayonez",
+    "ru": "Курица, картофель, морковь, яйцо, огурцы, майонез",
+    "en": "Chicken, potato, carrot, egg, pickles, mayonnaise"
+   },
+   "portion": "250 g",
+   "price": 32000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "egg"
+   ]
+  },
+  {
+   "id": 9,
+   "category": "soups",
+   "image": "img/dishes/shurpa.jpg",
+   "name": {
+    "uz": "Surxoncha sho'rva",
+    "ru": "Шурпа по-сурхандарьински",
+    "en": "Surkhandarya shurpa"
+   },
+   "ingredients": {
+    "uz": "Qo'y go'shti, kartoshka, sabzi, piyoz, no'xat, ko'katlar",
+    "ru": "Баранина, картофель, морковь, лук, нут, зелень",
+    "en": "Lamb, potato, carrot, onion, chickpeas, herbs"
+   },
+   "portion": "400 ml",
+   "price": 38000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 10,
+   "category": "soups",
+   "image": "img/dishes/lagman.jpg",
+   "name": {
+    "uz": "Lag'mon sho'rva",
+    "ru": "Суп-лагман",
+    "en": "Lagman soup"
+   },
+   "ingredients": {
+    "uz": "Qo'lda cho'zilgan lag'mon, mol go'shti, sabzavotlar",
+    "ru": "Тянутая лапша, говядина, овощи",
+    "en": "Hand-pulled noodles, beef, vegetables"
+   },
+   "portion": "400 ml",
+   "price": 35000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten"
+   ]
+  },
+  {
+   "id": 11,
+   "category": "soups",
+   "image": "img/dishes/mastava.jpg",
+   "name": {
+    "uz": "Mastava",
+    "ru": "Мастава",
+    "en": "Mastava rice soup"
+   },
+   "ingredients": {
+    "uz": "Guruch, mol go'shti, sabzavotlar, qatiq",
+    "ru": "Рис, говядина, овощи, катык",
+    "en": "Rice, beef, vegetables, yogurt"
+   },
+   "portion": "400 ml",
+   "price": 30000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 12,
+   "category": "soups",
+   "image": "img/dishes/lentil.jpg",
+   "name": {
+    "uz": "Yasmiq sho'rva",
+    "ru": "Чечевичный суп",
+    "en": "Lentil soup"
+   },
+   "ingredients": {
+    "uz": "Qizil yasmiq, sabzi, piyoz, limon",
+    "ru": "Красная чечевица, морковь, лук, лимон",
+    "en": "Red lentils, carrot, onion, lemon"
+   },
+   "portion": "350 ml",
+   "price": 26000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 13,
+   "category": "soups",
+   "image": "img/dishes/chuchvara.jpg",
+   "name": {
+    "uz": "Chuchvara sho'rva",
+    "ru": "Суп с чучварой",
+    "en": "Chuchvara dumpling soup"
+   },
+   "ingredients": {
+    "uz": "Mayda chuchvara, bulon, qatiq, ko'katlar",
+    "ru": "Мелкие пельмени, бульон, катык, зелень",
+    "en": "Small dumplings, broth, yogurt, herbs"
+   },
+   "portion": "400 ml",
+   "price": 32000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten",
+    "dairy"
+   ]
+  },
+  {
+   "id": 14,
+   "category": "soups",
+   "image": "img/dishes/shurpa.jpg",
+   "name": {
+    "uz": "Mol go'shtli bulon",
+    "ru": "Бульон из говядины",
+    "en": "Beef consommé"
+   },
+   "ingredients": {
+    "uz": "Mol go'shti, ko'katlar, tuxum",
+    "ru": "Говядина, зелень, яйцо",
+    "en": "Beef, herbs, egg"
+   },
+   "portion": "350 ml",
+   "price": 28000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "egg"
+   ]
+  },
+  {
+   "id": 15,
+   "category": "soups",
+   "image": "img/dishes/mastava.jpg",
+   "name": {
+    "uz": "Qaynatma sho'rva",
+    "ru": "Кайнатма шурпа",
+    "en": "Kaynatma shurpa"
+   },
+   "ingredients": {
+    "uz": "Qo'zichoq go'shti, butun sabzavotlar, ziravorlar",
+    "ru": "Молодая баранина, цельные овощи, специи",
+    "en": "Young lamb, whole vegetables, spices"
+   },
+   "portion": "450 ml",
+   "price": 40000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 16,
+   "category": "hot",
+   "image": "img/dishes/plov.jpg",
+   "name": {
+    "uz": "Surxon oshi",
+    "ru": "Сурхандарьинский плов",
+    "en": "Surkhandarya plov"
+   },
+   "ingredients": {
+    "uz": "Devzira guruch, qo'y go'shti, sariq sabzi, no'xat, bedana tuxumi",
+    "ru": "Рис девзира, баранина, жёлтая морковь, нут, перепелиные яйца",
+    "en": "Devzira rice, lamb, yellow carrot, chickpeas, quail eggs"
+   },
+   "portion": "400 g",
+   "price": 55000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": [
+    "egg"
+   ]
+  },
+  {
+   "id": 17,
+   "category": "hot",
+   "image": "img/dishes/plov.jpg",
+   "name": {
+    "uz": "To'y oshi",
+    "ru": "Свадебный плов",
+    "en": "Wedding plov"
+   },
+   "ingredients": {
+    "uz": "Guruch, mol go'shti, sabzi, mayiz, qazi",
+    "ru": "Рис, говядина, морковь, изюм, казы",
+    "en": "Rice, beef, carrot, raisins, kazy sausage"
+   },
+   "portion": "400 g",
+   "price": 60000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 18,
+   "category": "hot",
+   "image": "img/dishes/lagman.jpg",
+   "name": {
+    "uz": "Qovurma lag'mon",
+    "ru": "Ковурма лагман",
+    "en": "Fried lagman"
+   },
+   "ingredients": {
+    "uz": "Qovurilgan lag'mon, mol go'shti, bolgar qalampiri, tuxum",
+    "ru": "Жареная лапша, говядина, болгарский перец, яйцо",
+    "en": "Fried noodles, beef, bell pepper, egg"
+   },
+   "portion": "350 g",
+   "price": 45000,
+   "halal": true,
+   "tags": [
+    "spicy"
+   ],
+   "allergens": [
+    "gluten",
+    "egg"
+   ]
+  },
+  {
+   "id": 19,
+   "category": "hot",
+   "image": "img/dishes/manti.jpg",
+   "name": {
+    "uz": "Manti",
+    "ru": "Манты",
+    "en": "Manti"
+   },
+   "ingredients": {
+    "uz": "Qo'y go'shti, piyoz, dumba, qatiq bilan",
+    "ru": "Баранина, лук, курдюк, с катыком",
+    "en": "Lamb, onion, tail fat, served with yogurt"
+   },
+   "portion": "5 dona",
+   "price": 42000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten",
+    "dairy"
+   ]
+  },
+  {
+   "id": 20,
+   "category": "hot",
+   "image": "img/dishes/kazan.jpg",
+   "name": {
+    "uz": "Qozon kabob",
+    "ru": "Казан-кабоб",
+    "en": "Kazan kabob"
+   },
+   "ingredients": {
+    "uz": "Qo'y go'shti, kartoshka, piyoz, ziravorlar",
+    "ru": "Баранина, картофель, лук, специи",
+    "en": "Lamb, potato, onion, spices"
+   },
+   "portion": "400 g",
+   "price": 85000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 21,
+   "category": "hot",
+   "image": "img/dishes/tandir.jpg",
+   "name": {
+    "uz": "Tandir go'sht",
+    "ru": "Тандыр гошт",
+    "en": "Tandir lamb"
+   },
+   "ingredients": {
+    "uz": "Tandirda pishgan qo'zichoq, non, piyoz",
+    "ru": "Ягнёнок из тандыра, лепёшка, лук",
+    "en": "Tandoor-baked lamb, flatbread, onion"
+   },
+   "portion": "300 g",
+   "price": 95000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": [
+    "gluten"
+   ]
+  },
+  {
+   "id": 22,
+   "category": "hot",
+   "image": "img/dishes/dolma.jpg",
+   "name": {
+    "uz": "Do'lma",
+    "ru": "Долма",
+    "en": "Dolma"
+   },
+   "ingredients": {
+    "uz": "Uzum bargi, mol go'shti, guruch, qatiq sousi",
+    "ru": "Виноградные листья, говядина, рис, соус из катыка",
+    "en": "Vine leaves, beef, rice, yogurt sauce"
+   },
+   "portion": "8 dona",
+   "price": 40000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 23,
+   "category": "hot",
+   "image": "img/dishes/chicken.jpg",
+   "name": {
+    "uz": "Tovuq tabaka",
+    "ru": "Цыплёнок табака",
+    "en": "Chicken tabaka"
+   },
+   "ingredients": {
+    "uz": "Butun jo'ja, sarimsoq, ziravorlar, kartoshka fri",
+    "ru": "Целый цыплёнок, чеснок, специи, картофель фри",
+    "en": "Whole spring chicken, garlic, spices, fries"
+   },
+   "portion": "500 g",
+   "price": 65000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 24,
+   "category": "hot",
+   "image": "img/dishes/fish.jpg",
+   "name": {
+    "uz": "Grildagi baliq",
+    "ru": "Рыба на гриле",
+    "en": "Grilled fish"
+   },
+   "ingredients": {
+    "uz": "Amudaryo zog'orasi, limon, ko'katlar, sabzavotlar",
+    "ru": "Сазан из Амударьи, лимон, зелень, овощи",
+    "en": "Amu Darya carp, lemon, herbs, vegetables"
+   },
+   "portion": "350 g",
+   "price": 70000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "fish"
+   ]
+  },
+  {
+   "id": 25,
+   "category": "hot",
+   "image": "img/dishes/steak.jpg",
+   "name": {
+    "uz": "Mol go'shti steyki",
+    "ru": "Стейк из говядины",
+    "en": "Beef steak"
+   },
+   "ingredients": {
+    "uz": "Mol go'shti filesi, grilda sabzavotlar, sous",
+    "ru": "Говяжья вырезка, овощи гриль, соус",
+    "en": "Beef tenderloin, grilled vegetables, sauce"
+   },
+   "portion": "300 g",
+   "price": 120000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 26,
+   "category": "hot",
+   "image": "img/dishes/jiz.jpg",
+   "name": {
+    "uz": "Jiz-biz",
+    "ru": "Жиз-биз",
+    "en": "Jiz-biz"
+   },
+   "ingredients": {
+    "uz": "Qo'y jigari va go'shti, piyoz, pomidor, qalampir",
+    "ru": "Баранья печень и мясо, лук, помидоры, перец",
+    "en": "Lamb liver & meat, onion, tomato, pepper"
+   },
+   "portion": "350 g",
+   "price": 58000,
+   "halal": true,
+   "tags": [
+    "spicy"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 27,
+   "category": "hot",
+   "image": "img/dishes/samsa.jpg",
+   "name": {
+    "uz": "Tandir somsa",
+    "ru": "Самса из тандыра",
+    "en": "Tandoor samsa"
+   },
+   "ingredients": {
+    "uz": "Qo'y go'shti, piyoz, dumba, qatlama xamir",
+    "ru": "Баранина, лук, курдюк, слоёное тесто",
+    "en": "Lamb, onion, tail fat, flaky pastry"
+   },
+   "portion": "1 dona",
+   "price": 15000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten"
+   ]
+  },
+  {
+   "id": 28,
+   "category": "hot",
+   "image": "img/dishes/dimlama.jpg",
+   "name": {
+    "uz": "Sabzavotli dimlama",
+    "ru": "Димлама из овощей",
+    "en": "Vegetable dimlama"
+   },
+   "ingredients": {
+    "uz": "Kartoshka, karam, baqlajon, pomidor, qalampir",
+    "ru": "Картофель, капуста, баклажан, помидоры, перец",
+    "en": "Potato, cabbage, eggplant, tomato, pepper"
+   },
+   "portion": "400 g",
+   "price": 38000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 29,
+   "category": "kebabs",
+   "image": "img/dishes/shashlik.jpg",
+   "name": {
+    "uz": "Qo'y go'shti kabob",
+    "ru": "Шашлык из баранины",
+    "en": "Lamb shashlik"
+   },
+   "ingredients": {
+    "uz": "Qo'zichoq go'shti, piyoz, ziravorlar",
+    "ru": "Молодая баранина, лук, специи",
+    "en": "Young lamb, onion, spices"
+   },
+   "portion": "1 six",
+   "price": 28000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 30,
+   "category": "kebabs",
+   "image": "img/dishes/lula.jpg",
+   "name": {
+    "uz": "Lula kabob",
+    "ru": "Люля-кебаб",
+    "en": "Lula kebab"
+   },
+   "ingredients": {
+    "uz": "Qiyma qilingan qo'y go'shti, piyoz, zira",
+    "ru": "Рубленая баранина, лук, зира",
+    "en": "Minced lamb, onion, cumin"
+   },
+   "portion": "1 six",
+   "price": 25000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 31,
+   "category": "kebabs",
+   "image": "img/dishes/chickenkebab.jpg",
+   "name": {
+    "uz": "Tovuq kabob",
+    "ru": "Шашлык из курицы",
+    "en": "Chicken shashlik"
+   },
+   "ingredients": {
+    "uz": "Tovuq filesi, qatiq marinadi, ziravorlar",
+    "ru": "Куриное филе, маринад на катыке, специи",
+    "en": "Chicken fillet, yogurt marinade, spices"
+   },
+   "portion": "1 six",
+   "price": 22000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 32,
+   "category": "kebabs",
+   "image": "img/dishes/shashlik.jpg",
+   "name": {
+    "uz": "Jigar kabob",
+    "ru": "Шашлык из печени",
+    "en": "Liver kebab"
+   },
+   "ingredients": {
+    "uz": "Qo'y jigari, dumba, piyoz",
+    "ru": "Баранья печень, курдюк, лук",
+    "en": "Lamb liver, tail fat, onion"
+   },
+   "portion": "1 six",
+   "price": 24000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 33,
+   "category": "kebabs",
+   "image": "img/dishes/ribs.jpg",
+   "name": {
+    "uz": "Qovurg'a kabob",
+    "ru": "Шашлык из рёбрышек",
+    "en": "Lamb ribs"
+   },
+   "ingredients": {
+    "uz": "Qo'zichoq qovurg'asi, ziravorlar, piyoz",
+    "ru": "Бараньи рёбрышки, специи, лук",
+    "en": "Lamb ribs, spices, onion"
+   },
+   "portion": "300 g",
+   "price": 75000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 34,
+   "category": "kebabs",
+   "image": "img/dishes/shashlik.jpg",
+   "name": {
+    "uz": "Mol go'shti kabob",
+    "ru": "Шашлык из говядины",
+    "en": "Beef shashlik"
+   },
+   "ingredients": {
+    "uz": "Mol go'shti, piyoz, ziravorlar",
+    "ru": "Говядина, лук, специи",
+    "en": "Beef, onion, spices"
+   },
+   "portion": "1 six",
+   "price": 27000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 35,
+   "category": "kebabs",
+   "image": "img/dishes/lula.jpg",
+   "name": {
+    "uz": "Tovuq lula",
+    "ru": "Люля из курицы",
+    "en": "Chicken lula"
+   },
+   "ingredients": {
+    "uz": "Tovuq qiymasi, ko'katlar, ziravorlar",
+    "ru": "Куриный фарш, зелень, специи",
+    "en": "Minced chicken, herbs, spices"
+   },
+   "portion": "1 six",
+   "price": 20000,
+   "halal": true,
+   "tags": [],
+   "allergens": []
+  },
+  {
+   "id": 36,
+   "category": "kebabs",
+   "image": "img/dishes/grillveg.jpg",
+   "name": {
+    "uz": "Sabzavot kabob",
+    "ru": "Овощной шашлык",
+    "en": "Vegetable skewer"
+   },
+   "ingredients": {
+    "uz": "Baqlajon, qalampir, pomidor, qo'ziqorin",
+    "ru": "Баклажан, перец, помидоры, грибы",
+    "en": "Eggplant, pepper, tomato, mushrooms"
+   },
+   "portion": "1 six",
+   "price": 18000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 37,
+   "category": "kebabs",
+   "image": "img/dishes/assorti.jpg",
+   "name": {
+    "uz": "Kabob assorti (4 kishi)",
+    "ru": "Шашлычное ассорти (на 4)",
+    "en": "Mixed grill platter (for 4)"
+   },
+   "ingredients": {
+    "uz": "Qo'y, mol, tovuq, lula kabob, sabzavotlar, sous",
+    "ru": "Баранина, говядина, курица, люля, овощи, соусы",
+    "en": "Lamb, beef, chicken, lula, vegetables, sauces"
+   },
+   "portion": "1,6 kg",
+   "price": 290000,
+   "halal": true,
+   "tags": [
+    "signature"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 38,
+   "category": "kebabs",
+   "image": "img/dishes/chickenkebab.jpg",
+   "name": {
+    "uz": "Achchiq qanotchalar",
+    "ru": "Острые крылышки",
+    "en": "Spicy chicken wings"
+   },
+   "ingredients": {
+    "uz": "Tovuq qanotlari, achchiq sous, kartoshka fri",
+    "ru": "Куриные крылья, острый соус, картофель фри",
+    "en": "Chicken wings, hot sauce, fries"
+   },
+   "portion": "400 g",
+   "price": 48000,
+   "halal": true,
+   "tags": [
+    "spicy"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 39,
+   "category": "desserts",
+   "image": "img/dishes/honeycake.jpg",
+   "name": {
+    "uz": "Asal tort",
+    "ru": "Медовик",
+    "en": "Honey cake"
+   },
+   "ingredients": {
+    "uz": "Asalli korjlar, smetanali krem",
+    "ru": "Медовые коржи, сметанный крем",
+    "en": "Honey layers, sour cream frosting"
+   },
+   "portion": "150 g",
+   "price": 28000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten",
+    "dairy",
+    "egg"
+   ]
+  },
+  {
+   "id": 40,
+   "category": "desserts",
+   "image": "img/dishes/baklava.jpg",
+   "name": {
+    "uz": "Paxlava",
+    "ru": "Пахлава",
+    "en": "Baklava"
+   },
+   "ingredients": {
+    "uz": "Yupqa xamir, yong'oq, asal sharbati",
+    "ru": "Тонкое тесто, орехи, медовый сироп",
+    "en": "Filo pastry, walnuts, honey syrup"
+   },
+   "portion": "4 dona",
+   "price": 30000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten",
+    "nuts"
+   ]
+  },
+  {
+   "id": 41,
+   "category": "desserts",
+   "image": "img/dishes/chakchak.jpg",
+   "name": {
+    "uz": "Chak-chak",
+    "ru": "Чак-чак",
+    "en": "Chak-chak"
+   },
+   "ingredients": {
+    "uz": "Qovurilgan xamir, asal, yong'oq",
+    "ru": "Жареное тесто, мёд, орехи",
+    "en": "Fried dough, honey, nuts"
+   },
+   "portion": "150 g",
+   "price": 22000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten",
+    "nuts",
+    "egg"
+   ]
+  },
+  {
+   "id": 42,
+   "category": "desserts",
+   "image": "img/dishes/icecream.jpg",
+   "name": {
+    "uz": "Muzqaymoq",
+    "ru": "Мороженое",
+    "en": "Ice cream"
+   },
+   "ingredients": {
+    "uz": "Vanil, shokolad yoki qulupnay, 3 sharik",
+    "ru": "Ваниль, шоколад или клубника, 3 шарика",
+    "en": "Vanilla, chocolate or strawberry, 3 scoops"
+   },
+   "portion": "150 g",
+   "price": 20000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 43,
+   "category": "desserts",
+   "image": "img/dishes/fruit.jpg",
+   "name": {
+    "uz": "Meva assorti",
+    "ru": "Фруктовое ассорти",
+    "en": "Fruit platter"
+   },
+   "ingredients": {
+    "uz": "Mavsumiy mevalar, uzum, anor",
+    "ru": "Сезонные фрукты, виноград, гранат",
+    "en": "Seasonal fruits, grapes, pomegranate"
+   },
+   "portion": "800 g",
+   "price": 65000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 44,
+   "category": "desserts",
+   "image": "img/dishes/cheesecake.jpg",
+   "name": {
+    "uz": "Chizkeyk",
+    "ru": "Чизкейк",
+    "en": "Cheesecake"
+   },
+   "ingredients": {
+    "uz": "Krem-pishloq, pechene asosi, rezavor sousi",
+    "ru": "Сливочный сыр, песочная основа, ягодный соус",
+    "en": "Cream cheese, biscuit base, berry sauce"
+   },
+   "portion": "150 g",
+   "price": 32000,
+   "halal": true,
+   "tags": [],
+   "allergens": [
+    "gluten",
+    "dairy",
+    "egg"
+   ]
+  },
+  {
+   "id": 45,
+   "category": "drinks",
+   "image": "img/dishes/tea.jpg",
+   "name": {
+    "uz": "Ko'k choy (choynak)",
+    "ru": "Зелёный чай (чайник)",
+    "en": "Green tea (pot)"
+   },
+   "ingredients": {
+    "uz": "Ko'k choy, 700 ml",
+    "ru": "Зелёный чай, 700 мл",
+    "en": "Green tea, 700 ml"
+   },
+   "portion": "700 ml",
+   "price": 8000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 46,
+   "category": "drinks",
+   "image": "img/dishes/tea.jpg",
+   "name": {
+    "uz": "Qora choy limon bilan",
+    "ru": "Чёрный чай с лимоном",
+    "en": "Black tea with lemon"
+   },
+   "ingredients": {
+    "uz": "Qora choy, limon, novvot",
+    "ru": "Чёрный чай, лимон, наввот",
+    "en": "Black tea, lemon, rock sugar"
+   },
+   "portion": "700 ml",
+   "price": 10000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 47,
+   "category": "drinks",
+   "image": "img/dishes/lemonade.jpg",
+   "name": {
+    "uz": "Limonad yalpiz bilan",
+    "ru": "Лимонад с мятой",
+    "en": "Mint lemonade"
+   },
+   "ingredients": {
+    "uz": "Limon, yalpiz, gazli suv",
+    "ru": "Лимон, мята, газированная вода",
+    "en": "Lemon, mint, sparkling water"
+   },
+   "portion": "1 l",
+   "price": 30000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 48,
+   "category": "drinks",
+   "image": "img/dishes/juice.jpg",
+   "name": {
+    "uz": "Yangi siqilgan apelsin sharbati",
+    "ru": "Свежевыжатый апельсиновый сок",
+    "en": "Fresh orange juice"
+   },
+   "ingredients": {
+    "uz": "100% apelsin",
+    "ru": "100% апельсин",
+    "en": "100% orange"
+   },
+   "portion": "300 ml",
+   "price": 25000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 49,
+   "category": "drinks",
+   "image": "img/dishes/ayran.jpg",
+   "name": {
+    "uz": "Ayron",
+    "ru": "Айран",
+    "en": "Ayran"
+   },
+   "ingredients": {
+    "uz": "Qatiq, suv, tuz, yalpiz",
+    "ru": "Катык, вода, соль, мята",
+    "en": "Yogurt, water, salt, mint"
+   },
+   "portion": "400 ml",
+   "price": 12000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 50,
+   "category": "drinks",
+   "image": "img/dishes/compote.jpg",
+   "name": {
+    "uz": "Uy kompoti",
+    "ru": "Домашний компот",
+    "en": "Homemade compote"
+   },
+   "ingredients": {
+    "uz": "Quritilgan mevalar, olcha",
+    "ru": "Сухофрукты, вишня",
+    "en": "Dried fruits, cherry"
+   },
+   "portion": "1 l",
+   "price": 18000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 51,
+   "category": "drinks",
+   "image": "img/dishes/coffee.jpg",
+   "name": {
+    "uz": "Kapuchino",
+    "ru": "Капучино",
+    "en": "Cappuccino"
+   },
+   "ingredients": {
+    "uz": "Espresso, ko'pirtirilgan sut",
+    "ru": "Эспрессо, взбитое молоко",
+    "en": "Espresso, steamed milk"
+   },
+   "portion": "250 ml",
+   "price": 22000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": [
+    "dairy"
+   ]
+  },
+  {
+   "id": 52,
+   "category": "drinks",
+   "image": "img/dishes/juice.jpg",
+   "name": {
+    "uz": "Anor sharbati",
+    "ru": "Гранатовый сок",
+    "en": "Pomegranate juice"
+   },
+   "ingredients": {
+    "uz": "Yangi siqilgan anor",
+    "ru": "Свежевыжатый гранат",
+    "en": "Freshly pressed pomegranate"
+   },
+   "portion": "300 ml",
+   "price": 30000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  },
+  {
+   "id": 53,
+   "category": "drinks",
+   "image": "img/dishes/water.jpg",
+   "name": {
+    "uz": "Mineral suv",
+    "ru": "Минеральная вода",
+    "en": "Mineral water"
+   },
+   "ingredients": {
+    "uz": "Gazli yoki gazsiz",
+    "ru": "С газом или без",
+    "en": "Sparkling or still"
+   },
+   "portion": "0,5 l",
+   "price": 6000,
+   "halal": true,
+   "tags": [
+    "veg"
+   ],
+   "allergens": []
+  }
+ ]
+}
