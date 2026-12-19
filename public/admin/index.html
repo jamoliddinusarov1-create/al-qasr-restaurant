@@ -65,6 +65,12 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
 .res.today{border-color:var(--gold)}
 .when{font-weight:700;color:var(--gold2)}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.hint{font-weight:500;font-size:12px;color:var(--mut)}
+.help{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mut);margin:0}
+.help b{color:var(--ink)}
+.catrow{display:flex;gap:6px;align-items:center}
+.catrow select{flex:1}
+.cats-t{margin-bottom:26px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--gold);color:#1a1206;font-weight:700;padding:10px 18px;border-radius:999px;display:none;z-index:20}
 @media(max-width:640px){.g3,.g2{grid-template-columns:1fr}.res{grid-template-columns:1fr}.res .act{justify-content:flex-start}
  .mt thead{display:none}.mt tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)}.mt td{border:0;padding:3px 0}.mt td.cat{grid-column:1/-1}}
@@ -113,8 +119,12 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
     <div class="row">
       <h2 style="margin-right:auto">Menyu</h2>
       <input id="mq" type="search" placeholder="Qidirish" style="max-width:260px">
+      <button class="btn sm" type="button" id="cadd">+ Yangi bo'lim</button>
       <button class="btn gold sm" type="button" id="madd">+ Yangi taom</button>
     </div>
+    <h2 style="font-size:20px;margin:6px 0 8px">Bo'limlar</h2>
+    <table class="mt cats-t"><thead><tr><th>Bo'lim</th><th>Taomlar</th><th>O'rni</th><th></th></tr></thead><tbody id="clist"></tbody></table>
+    <h2 style="font-size:20px;margin:6px 0 8px">Taomlar</h2>
     <p class="muted">Narxni o'zgartirib Enter bosing. "Bor" belgisini olib tashlasangiz, taom saytda ko'rinmaydi (tugagan).</p>
     <table class="mt"><thead><tr><th>Taom</th><th>Porsiya</th><th>Narx (so'm)</th><th>Bor</th><th></th></tr></thead><tbody id="mlist"></tbody></table>
   </section>
@@ -124,8 +134,8 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
 <dialog id="dlg"><form id="dform" method="dialog">
   <h2 id="dtitle">Taom</h2>
   <div class="g2">
-    <label>Bo'lim<select id="f-category" required></select></label>
-    <label>Rasm manzili<input id="f-image" placeholder="img/dishes/plov.jpg"></label>
+    <label>Bo'lim<span class="catrow"><select id="f-category" required></select><button class="btn sm" type="button" id="dcadd" title="Yangi bo'lim qo'shish">+ Bo'lim</button></span></label>
+    <label>Rasm manzili<input id="f-image" placeholder="img/dishes/plov.jpg"><small class="hint">Rasm fayli <code>public/img/dishes/</code> papkasida turadi</small></label>
   </div>
   <div class="g3">
     <label>Nomi (UZ)<input id="f-name-uz" required></label>
@@ -140,7 +150,7 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
   <div class="g3">
     <label>Porsiya<input id="f-portion" placeholder="300 g"></label>
     <label>Narx (so'm)<input id="f-price" type="number" min="0" step="1000" required></label>
-    <label>Tartib raqami<input id="f-sort" type="number"></label>
+    <label>Menyudagi o'rni<input id="f-sort" type="number" min="0"><small class="hint">Kichik raqam bo'lim ichida yuqorida chiqadi</small></label>
   </div>
   <div class="checks">
     <label><input type="checkbox" id="f-available" checked> Bor (saytda ko'rinadi)</label>
@@ -156,9 +166,27 @@ label{display:grid;gap:4px;font-size:13px;color:var(--mut);font-weight:600}
     <label><input type="checkbox" data-al="nuts"> yong'oq</label>
     <label><input type="checkbox" data-al="fish"> baliq</label>
   </div>
+  <p class="help"><b>Oshpaz tavsiyasi</b> belgilansa, saytda taom yonida ★ chiqadi va mehmon "Oshpaz tavsiyasi" filtri orqali shu taomlarni topadi.
+  <b>Allergenlar</b> saytda "A2" kabi belgi bo'lib chiqadi: taomni bosgan mehmon qaysi allergenlar borligini ko'radi. "Glyutensiz" filtri glyuten belgilangan taomlarni yashiradi.</p>
   <p class="err" id="derr"></p>
   <div class="row" style="justify-content:flex-end;margin:0">
     <button class="btn" type="button" id="dcancel">Bekor qilish</button>
+    <button class="btn gold" type="submit">Saqlash</button>
+  </div>
+</form></dialog>
+
+<dialog id="cdlg"><form id="cform" method="dialog">
+  <h2 id="ctitle">Yangi bo'lim</h2>
+  <div class="g3">
+    <label>Nomi (UZ)<input id="c-uz" required placeholder="Milliy taomlar"></label>
+    <label>Nomi (RU)<input id="c-ru" placeholder="Национальные блюда"></label>
+    <label>Nomi (EN)<input id="c-en" placeholder="National dishes"></label>
+  </div>
+  <label style="max-width:220px">Menyudagi o'rni<input id="c-sort" type="number" min="0"><small class="hint">Kichik raqam menyuda oldinroq chiqadi</small></label>
+  <p class="hint" style="margin:0">RU yoki EN bo'sh qolsa, o'zbekcha nom ishlatiladi. Bo'sh bo'lim saytda ko'rinmaydi, unga taom qo'shilgach chiqadi.</p>
+  <p class="err" id="cerr"></p>
+  <div class="row" style="justify-content:flex-end;margin:0">
+    <button class="btn" type="button" id="ccancel">Bekor qilish</button>
     <button class="btn gold" type="submit">Saqlash</button>
   </div>
 </form></dialog>
@@ -280,6 +308,13 @@ async function loadMenu() {
 function renderMenu() {
   const q = $("#mq").value.trim().toLowerCase();
   $("#f-category").innerHTML = menu.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name.uz)}</option>`).join("");
+  $("#clist").innerHTML = menu.categories.map(c => {
+    const n = menu.dishes.filter(d => d.category === c.id).length;
+    return `<tr><td><b>${esc(c.name.uz)}</b><div class="muted" style="font-size:13px">${esc(c.name.ru)} · ${esc(c.name.en)}</div></td>
+      <td>${n}</td><td>${c.sort ?? ""}</td>
+      <td style="white-space:nowrap"><button class="btn sm" data-cedit="${esc(c.id)}">Tahrirlash</button>
+      <button class="btn sm red" data-cdel="${esc(c.id)}" ${n ? `title="Avval ${n} ta taomni boshqa bo'limga o'tkazing"` : ""}>O'chirish</button></td></tr>`;
+  }).join("");
   $("#mlist").innerHTML = menu.categories.map(c => {
     const ds = menu.dishes.filter(d => d.category === c.id && (!q || (d.name.uz + " " + d.name.ru + " " + d.name.en).toLowerCase().includes(q)));
     if (!ds.length) return "";
@@ -312,13 +347,51 @@ function openDlg(d) {
   F("category").value = d ? d.category : menu.categories[0].id;
   F("image").value = d ? d.image : "";
   for (const l of ["uz", "ru", "en"]) { F("name-" + l).value = d ? d.name[l] : ""; F("ing-" + l).value = d ? d.ingredients[l] : ""; }
-  F("portion").value = d ? d.portion : ""; F("price").value = d ? d.price : ""; F("sort").value = d ? d.sort ?? 0 : 999;
+  F("portion").value = d ? d.portion : ""; F("price").value = d ? d.price : ""; F("sort").value = d ? d.sort ?? 0 : nextSort(F("category").value);
   F("available").checked = d ? d.available : true; F("halal").checked = d ? d.halal : true;
   $$("[data-tag]").forEach(c => c.checked = !!d && d.tags.includes(c.dataset.tag));
   $$("[data-al]").forEach(c => c.checked = !!d && d.allergens.includes(c.dataset.al));
   $("#dlg").showModal();
 }
 $("#dcancel").addEventListener("click", () => $("#dlg").close());
+const nextSort = cat => Math.max(-1, ...menu.dishes.filter(d => d.category === cat).map(d => +d.sort || 0)) + 1;
+F("category").addEventListener("change", () => { if (!editId) F("sort").value = nextSort(F("category").value); });
+
+// ---------- bo'limlar ----------
+let catEdit = null, catFromDish = false;
+const C = k => $("#c-" + k);
+function openCat(c, fromDish = false) {
+  catEdit = c ? c.id : null; catFromDish = fromDish;
+  $("#ctitle").textContent = c ? "Bo'limni tahrirlash" : "Yangi bo'lim";
+  C("uz").value = c ? c.name.uz : ""; C("ru").value = c ? c.name.ru : ""; C("en").value = c ? c.name.en : "";
+  C("sort").value = c ? c.sort ?? 0 : Math.max(-1, ...menu.categories.map(x => +x.sort || 0)) + 1;
+  $("#cerr").textContent = "";
+  $("#cdlg").showModal();
+}
+$("#cadd").addEventListener("click", () => openCat(null));
+$("#dcadd").addEventListener("click", () => openCat(null, true));
+$("#ccancel").addEventListener("click", () => $("#cdlg").close());
+$("#clist").addEventListener("click", async e => {
+  const ed = e.target.closest("[data-cedit]"), del = e.target.closest("[data-cdel]");
+  if (ed) openCat(menu.categories.find(c => c.id === ed.dataset.cedit));
+  if (del) {
+    const n = menu.dishes.filter(d => d.category === del.dataset.cdel).length;
+    if (n) { toast(`Bo'limda ${n} ta taom bor. Avval ularni boshqa bo'limga o'tkazing.`); return; }
+    if (del.dataset.sure !== "1") { del.dataset.sure = "1"; del.textContent = "O'chirilsinmi?"; return; }
+    try { await api("/api/admin/categories/" + del.dataset.cdel, { method: "DELETE" }); toast("Bo'lim o'chirildi"); loadMenu(); } catch (er) { toast(er.message); }
+  }
+});
+$("#cform").addEventListener("submit", async e => {
+  e.preventDefault();
+  const body = { name: { uz: C("uz").value, ru: C("ru").value, en: C("en").value }, sort: C("sort").value };
+  try {
+    const r = await api(catEdit ? "/api/admin/categories/" + catEdit : "/api/admin/categories", { method: catEdit ? "PUT" : "POST", body: JSON.stringify(body) });
+    $("#cdlg").close(); toast("Bo'lim saqlandi");
+    const keep = catFromDish ? r.id : null;
+    menu = await api("/api/admin/menu"); renderMenu();
+    if (keep) { F("category").value = keep; if (!editId) F("sort").value = 0; }
+  } catch (er) { $("#cerr").textContent = er.message === "duplicate_name" ? "Bunday nomli bo'lim bor" : er.message; }
+});
 $("#dform").addEventListener("submit", async e => {
   e.preventDefault();
   const body = {

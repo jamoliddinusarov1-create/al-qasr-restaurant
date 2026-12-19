@@ -135,7 +135,7 @@
     <form id="rform" class="form" novalidate>
       <div class="row">
         <label><span data-i="res.name">Ismingiz</span><input id="r-name" name="name" required autocomplete="name"></label>
-        <label><span data-i="res.phone">Telefon</span><input id="r-phone" name="phone" type="tel" required autocomplete="tel" placeholder="+998 __ ___ __ __"></label>
+        <label><span data-i="res.phone">Telefon</span><input id="r-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" value="+998 " maxlength="22" aria-describedby="r-phone-hint"><small class="hint" id="r-phone-hint" data-i="res.phonehint">Namuna: +998 90 123 45 67</small></label>
       </div>
       <div class="row three">
         <label><span data-i="res.date">Sana</span><input id="r-date" name="date" type="text" inputmode="numeric" maxlength="10" placeholder="KK/OO/YYYY" data-ph="res.dateph" autocomplete="off" required aria-describedby="r-date-hint"><small class="hint" id="r-date-hint" data-i="res.datehint">Namuna: 24/12/2026</small></label>

@@ -44,7 +44,7 @@ async function getMenu(env, req, { all = false } = {}) {
       const dishes = await env.DB.prepare(`SELECT * FROM dishes ${all ? "" : "WHERE available = 1"} ORDER BY sort, id`).all();
       return {
         currency: "UZS", source: "d1",
-        categories: cats.results.map(c => ({ id: c.id, name: { uz: c.name_uz, ru: c.name_ru, en: c.name_en } })),
+        categories: cats.results.map(c => ({ id: c.id, sort: c.sort, name: { uz: c.name_uz, ru: c.name_ru, en: c.name_en } })),
         dishes: dishes.results.map(rowToDish),
       };
     }
@@ -82,7 +82,11 @@ async function reserve(req, env) {
   };
   const errors = [];
   if (r.name.length < 2) errors.push("name");
-  if (r.phone.replace(/\D/g, "").length < 9) errors.push("phone");
+  // O'zbekiston raqami: +998 va 9 ta raqam -> "+998 90 123 45 67"
+  let pd = r.phone.replace(/\D/g, "");
+  if (pd.length === 12 && pd.startsWith("998")) pd = pd.slice(3);
+  if (pd.length !== 9) errors.push("phone");
+  else r.phone = `+998 ${pd.slice(0, 2)} ${pd.slice(2, 5)} ${pd.slice(5, 7)} ${pd.slice(7)}`;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) errors.push("date");
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)) errors.push("time");
   if (errors.length) return json({ ok: false, error: "invalid", fields: errors }, 400);
@@ -175,11 +179,47 @@ async function admin(req, env, path) {
     }
   }
 
+  // ---- bo'limlar ----
+  if (path === "/api/admin/categories" && m === "POST") {
+    const d = await req.json().catch(() => ({}));
+    const n = { uz: str(d.name?.uz, 60), ru: str(d.name?.ru, 60), en: str(d.name?.en, 60) };
+    if (!n.uz) return json({ ok: false, error: "name_required" }, 400);
+    // id: o'zbekcha nomdan lotin harflari (masalan "Milliy taomlar" -> "milliy-taomlar")
+    let base = n.uz.toLowerCase().replace(/[‘’ʻʼ'`]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 30) || "bolim";
+    let id = base, i = 2;
+    while (await env.DB.prepare("SELECT 1 FROM categories WHERE id = ?").bind(id).first()) id = `${base}-${i++}`;
+    const dup = await env.DB.prepare("SELECT id FROM categories WHERE lower(name_uz) = lower(?)").bind(n.uz).first();
+    if (dup) return json({ ok: false, error: "duplicate_name" }, 409);
+    const sort = Number.isFinite(+d.sort) && d.sort !== "" && d.sort != null ? +d.sort
+      : ((await env.DB.prepare("SELECT COALESCE(MAX(sort), -1) + 1 AS s FROM categories").first()).s);
+    await env.DB.prepare("INSERT INTO categories (id,name_uz,name_ru,name_en,sort) VALUES (?,?,?,?,?)")
+      .bind(id, n.uz, n.ru || n.uz, n.en || n.uz, sort).run();
+    return json({ ok: true, id });
+  }
+  if ((match = path.match(/^\/api\/admin\/categories\/([a-z0-9-]+)$/))) {
+    const id = match[1];
+    if (m === "PUT") {
+      const d = await req.json().catch(() => ({}));
+      const n = { uz: str(d.name?.uz, 60), ru: str(d.name?.ru, 60), en: str(d.name?.en, 60) };
+      if (!n.uz) return json({ ok: false, error: "name_required" }, 400);
+      await env.DB.prepare("UPDATE categories SET name_uz = ?, name_ru = ?, name_en = ?, sort = ? WHERE id = ?")
+        .bind(n.uz, n.ru || n.uz, n.en || n.uz, parseInt(d.sort, 10) || 0, id).run();
+      return json({ ok: true });
+    }
+    if (m === "DELETE") {
+      const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM dishes WHERE category = ?").bind(id).first();
+      if (c.n > 0) return json({ ok: false, error: "category_not_empty", count: c.n }, 409);
+      await env.DB.prepare("DELETE FROM categories WHERE id = ?").bind(id).run();
+      return json({ ok: true });
+    }
+  }
+
   if (path === "/api/admin/menu" && m === "GET") return json({ ok: true, ...(await getMenu(env, req, { all: true })) });
 
   if (path === "/api/admin/dishes" && m === "POST") {
     const f = dishFields(await req.json().catch(() => ({})));
     if (!f.name_uz || !f.category) return json({ ok: false, error: "invalid" }, 400);
+    if (!(await env.DB.prepare("SELECT 1 FROM categories WHERE id = ?").bind(f.category).first())) return json({ ok: false, error: "no_category" }, 400);
     const keys = Object.keys(f);
     const r = await env.DB.prepare(`INSERT INTO dishes (${keys.join(",")}) VALUES (${keys.map(() => "?").join(",")}) RETURNING id`)
       .bind(...keys.map(k => f[k])).first();

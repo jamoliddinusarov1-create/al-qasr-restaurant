@@ -64,7 +64,7 @@ function photo(d) {
 function renderCats() {
   if (!st.menu) return;
   const n = c => st.menu.dishes.filter(d => c === "all" || d.category === c).length;
-  const list = [{ id: "all", name: { [lang]: t("menu.all") } }, ...st.menu.categories];
+  const list = [{ id: "all", name: { [lang]: t("menu.all") } }, ...st.menu.categories.filter(c => n(c.id) > 0)];
   $("#cats").innerHTML = list.map(c =>
     `<button type="button" role="tab" data-c="${esc(c.id)}" aria-selected="${st.cat === c.id}">${esc(c.name[lang])}<small>${n(c.id)}</small></button>`).join("");
 }
@@ -148,6 +148,30 @@ const form = $("#rform"), msg = $("#rmsg"), send = $("#rsend");
 const pad = n => String(n).padStart(2, "0");
 const dateIn = $("#r-date"), timeIn = $("#r-time");
 
+// Telefon: "+998 " doim turadi, qolgani "XX XXX XX XX" bo'lib formatlanadi
+const phoneIn = $("#r-phone"), PFX = "+998 ";
+function phoneDigits(v) {
+  let d = v.replace(/\D/g, "");
+  if (v.trim().startsWith("+998")) d = d.slice(3); // "+998" prefiksining raqamlari
+  while (d.length > 9 && d.startsWith("998")) d = d.slice(3); // "+998..." qayta yozilsa yoki joylansa
+  return d.slice(0, 9);
+}
+function fmtPhone(d) {
+  const p = [d.slice(0, 2), d.slice(2, 5), d.slice(5, 7), d.slice(7, 9)].filter(Boolean);
+  return PFX + p.join(" ");
+}
+phoneIn.addEventListener("input", () => {
+  const v = phoneIn.value, d = phoneDigits(v.trim().startsWith("+998") ? v : "+998" + v);
+  phoneIn.value = fmtPhone(d);
+  phoneIn.setSelectionRange(phoneIn.value.length, phoneIn.value.length);
+});
+const keepCaret = () => { if (phoneIn.selectionStart < PFX.length) phoneIn.setSelectionRange(phoneIn.value.length, phoneIn.value.length); };
+phoneIn.addEventListener("focus", () => setTimeout(keepCaret, 0));
+phoneIn.addEventListener("click", keepCaret);
+phoneIn.addEventListener("keydown", e => {
+  if ((e.key === "Backspace" && phoneIn.selectionStart <= PFX.length && phoneIn.selectionEnd <= PFX.length) || (e.key === "Delete" && phoneIn.selectionStart < PFX.length)) e.preventDefault();
+});
+
 // Vaqt: 24 soatlik, har 30 daqiqada, 09:00 – 22:30
 function fillTimes() {
   const cur = timeIn.value;
@@ -177,8 +201,8 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   let ok = true;
   $$("#rform [required]").forEach(i => { const bad = !i.value.trim() || !i.checkValidity(); i.setAttribute("aria-invalid", bad); if (bad) ok = false; });
-  const phone = $("#r-phone"); if (phone.value.replace(/\D/g, "").length < 9) { phone.setAttribute("aria-invalid", true); ok = false; }
   if (!ok) { msg.className = "msg err"; msg.textContent = t("res.invalid"); return; }
+  if (phoneDigits(phoneIn.value).length !== 9) { phoneIn.setAttribute("aria-invalid", true); msg.className = "msg err"; msg.textContent = t("res.badphone"); phoneIn.focus(); return; }
   const iso = parseDate(dateIn.value);
   if (!iso) { dateIn.setAttribute("aria-invalid", true); msg.className = "msg err"; msg.textContent = t("res.baddate"); dateIn.focus(); return; }
   const data = Object.fromEntries(new FormData(form)); data.lang = lang; data.date = iso;
@@ -193,7 +217,7 @@ form.addEventListener("submit", async e => {
       if (!r.ok || !out.ok) throw new Error(r.status);
       msg.className = "msg ok"; msg.textContent = t("res.ok") + (out.demo ? " " + t("res.demo") : "");
     }
-    form.reset(); $("#r-guests").value = 2;
+    form.reset(); $("#r-guests").value = 2; phoneIn.value = PFX;
   } catch (err) {
     msg.className = "msg err"; msg.textContent = t("res.err");
   } finally { send.disabled = false; }

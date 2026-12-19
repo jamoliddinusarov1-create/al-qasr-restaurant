@@ -62,6 +62,7 @@ Raqamni `TELEGRAM_CHAT_ID=` qatoriga yozing va `npm run dev` ni qayta ishga tush
 `/admin` sahifasiga kirib, `.dev.vars` faylidagi `ADMIN_PASSWORD` parolini kiriting.
 - **Bronlar** bo'limida bronlarni tasdiqlash, bajarilgan yoki bekor qilingan deb belgilash va o'chirish mumkin.
 - **Menyu** bo'limida narxni o'zgartirib Enter bosasiz. "Bor" belgisini olib tashlasangiz, taom saytdan yashiriladi. Shu yerda taomni tahrirlash yoki yangi taom qo'shish ham mumkin.
+- **Bo'limlar**: "+ Yangi bo'lim" tugmasi bilan yangi bo'lim qo'shiladi (yangi taom oynasidagi "+ Bo'lim" tugmasi ham shu ishni qiladi). Bo'limni qayta nomlash va o'rnini o'zgartirish mumkin. Bo'limni faqat ichida taom qolmaganda o'chirish mumkin. Bo'sh bo'lim saytda ko'rinmaydi.
 
 ## Foydali buyruqlar
 
