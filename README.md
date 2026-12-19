@@ -116,3 +116,6 @@ Taom rasmlari Unsplash'dan olingan, bepul litsenziyada (ro'yxati `CREDITS.txt` d
 - Menu in 3 languages (UZ/RU/EN)
 - Online table booking with Telegram notifications
 - Admin panel for menu and bookings
+
+## License
+All rights reserved.
