@@ -19,6 +19,10 @@
   // Dashboard'da qo'shilgan o'zgaruvchilar deploy paytida o'chib ketmasin
   "keep_vars": true,
 
+  // Bron xabarlari keladigan Telegram guruh ID si (maxfiy emas).
+  // TELEGRAM_TOKEN va ADMIN_PASSWORD esa faqat Cloudflare'da Secret bo'lib turadi.
+  "vars": { "TELEGRAM_CHAT_ID": "-1005927150544" },
+
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
