@@ -111,3 +111,8 @@ Hammasi Cloudflare'ning bepul tarifida ishlaydi: kuniga 100 000 so'rov va 5 GB g
 ## Rasmlar
 
 Taom rasmlari Unsplash'dan olingan, bepul litsenziyada (ro'yxati `CREDITS.txt` da). Narxlar va taomlar taxminiy, demo uchun qo'yilgan.
+
+## Features
+- Menu in 3 languages (UZ/RU/EN)
+- Online table booking with Telegram notifications
+- Admin panel for menu and bookings
