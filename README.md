@@ -64,6 +64,21 @@ Raqamni `TELEGRAM_CHAT_ID=` qatoriga yozing va `npm run dev` ni qayta ishga tush
 - **Menyu** bo'limida narxni o'zgartirib Enter bosasiz. "Bor" belgisini olib tashlasangiz, taom saytdan yashiriladi. Shu yerda taomni tahrirlash yoki yangi taom qo'shish ham mumkin.
 - **Bo'limlar**: "+ Yangi bo'lim" tugmasi bilan yangi bo'lim qo'shiladi (yangi taom oynasidagi "+ Bo'lim" tugmasi ham shu ishni qiladi). Bo'limni qayta nomlash va o'rnini o'zgartirish mumkin. Bo'limni faqat ichida taom qolmaganda o'chirish mumkin. Bo'sh bo'lim saytda ko'rinmaydi.
 
+## Yangilanishlarni olish
+
+GitHub'dagi yangi versiyani olish uchun:
+```
+git pull
+npm install
+npm run db:migrate
+npm run dev
+```
+`npm run db:migrate` bazaga yangi jadvallarni qo'shadi (masalan, rasmlar uchun). Mavjud bronlar va menyu o'chmaydi.
+
+## Taom rasmlari
+
+Admin panelda taomni ochib, **"Kompyuterdan tanlash"** tugmasini bosing va rasmni tanlang. Rasm avtomatik ravishda 1200px gacha kichraytiriladi va bazaga saqlanadi (`/api/img/<raqam>` manzilida turadi). Keyin **Saqlash** tugmasini bosish kerak.
+
 ## Foydali buyruqlar
 
 | Buyruq | Vazifasi |

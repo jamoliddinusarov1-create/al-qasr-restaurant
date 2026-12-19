@@ -184,6 +184,18 @@ async function admin(req, env, path) {
     }
   }
 
+  // ---- rasm yuklash ----
+  if (path === "/api/admin/images" && m === "POST") {
+    const type = (req.headers.get("Content-Type") || "").split(";")[0].trim();
+    if (!["image/jpeg", "image/png", "image/webp"].includes(type)) return json({ ok: false, error: "bad_type" }, 400);
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength) return json({ ok: false, error: "empty" }, 400);
+    if (buf.byteLength > 1_500_000) return json({ ok: false, error: "too_large" }, 413);
+    const r = await env.DB.prepare("INSERT INTO images (mime, data, size) VALUES (?, ?, ?) RETURNING id")
+      .bind(type, buf, buf.byteLength).first();
+    return json({ ok: true, id: r.id, url: `/api/img/${r.id}` });
+  }
+
   // ---- bo'limlar ----
   if (path === "/api/admin/categories" && m === "POST") {
     const d = await req.json().catch(() => ({}));
@@ -260,9 +272,16 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    let match;
     try {
       if (path === "/api/menu" && req.method === "GET") return json(await getMenu(env, req), 200, { "Cache-Control": "public, max-age=60" });
       if (path === "/api/reserve" && req.method === "POST") return await reserve(req, env);
+      if ((match = path.match(/^\/api\/img\/(\d+)$/)) && req.method === "GET") {
+        if (!(await hasDb(env))) return new Response("Not found", { status: 404 });
+        const img = await env.DB.prepare("SELECT mime, data FROM images WHERE id = ?").bind(+match[1]).first();
+        if (!img) return new Response("Not found", { status: 404 });
+        return new Response(new Uint8Array(img.data), { headers: { "Content-Type": img.mime, "Cache-Control": "public, max-age=31536000, immutable" } });
+      }
       if (path === "/api/health") return json({ ok: true, db: await hasDb(env), telegram: !!(env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT_ID) });
       if (path.startsWith("/api/admin")) return await admin(req, env, path);
       if (path.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);
