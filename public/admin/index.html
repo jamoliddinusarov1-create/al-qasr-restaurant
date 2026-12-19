@@ -87,6 +87,51 @@ dialog .g2{align-items:start}
  #tab-menu>.row h2,#tab-res>.row h2{flex:1 1 100%}
 .g3,.g2{grid-template-columns:1fr}.res{grid-template-columns:1fr}.res .act{justify-content:flex-start}
  .mt thead{display:none}.mt tr{display:grid;grid-template-columns:1fr auto;padding:8px 0;border-bottom:1px solid var(--line)}.mt td{border:0;padding:3px 0}.mt td.cat{grid-column:1/-1}}
+
+/* --- o'qish oson bo'lishi uchun: kattaroq harflar va kengroq oraliqlar --- */
+body{font-size:17px;line-height:1.55}
+main{padding:32px 0 80px}
+.btn{font-size:15px;min-height:44px;padding:0 18px}
+.btn.sm{font-size:15px;min-height:42px;padding:0 16px}
+.tabs button{font-size:16px;min-height:44px;padding:0 20px}
+.stats{gap:16px;margin:0 0 30px}
+.stat{padding:20px}
+.stat b{font-size:40px;margin-bottom:6px}
+.stat span{font-size:16px;line-height:1.35}
+.cards{gap:16px}
+.res{padding:20px;gap:14px 20px}
+.res b{font-size:20px}
+.res .when{font-size:17px;margin:6px 0 4px}
+.res a{font-size:17px}
+.res .meta{font-size:15px;margin-top:4px}
+.res .act{gap:10px}
+.pill{font-size:13px;padding:2px 12px;margin-left:6px;vertical-align:2px}
+.row{margin-bottom:20px}
+th{font-size:14px}
+td{padding:14px 8px;font-size:16px}
+td b{font-size:17px}
+.cat{font-size:24px;padding-top:30px}
+.muted{font-size:16px}
+#rupd{font-size:14px!important;margin:-10px 0 18px!important}
+label{font-size:14px;gap:6px}
+.hint{font-size:13px}
+.help{font-size:14px;line-height:1.6}
+dialog form{gap:16px;padding:24px}
+@media(max-width:640px){
+ main{padding:24px 0 80px}
+ .stats{gap:12px}
+ .stat{padding:16px}
+ .stat b{font-size:36px}
+ .res{padding:18px}
+ .res .act{justify-content:flex-start;gap:10px;padding-top:6px;border-top:1px solid var(--line);margin-top:4px}
+ .res .act .btn{min-height:44px;font-size:15px}
+ .res .act [data-del]{margin-left:auto}
+ .mt tr{padding:14px 0;gap:10px 12px}
+ .mt td{font-size:16px}
+ .mt td.cat{font-size:22px;padding-top:24px}
+ .stats{margin-top:6px}
+ .mt td.num input{width:140px}
+}
 </style>
 </head>
 <body>
@@ -298,7 +343,7 @@ function renderRes() {
           <div class="when">${r.date === today ? "Bugun" : r.date === tomorrow ? "Ertaga" : esc(fmtDate(r.date))}, soat ${esc(r.time)} · ${r.guests} kishi · ${esc(TYPES[r.type] || r.type)}</div>
           <div><a href="tel:${esc(r.phone)}" style="color:var(--gold2)">${esc(r.phone)}</a></div>
           ${r.comment ? `<div class="meta">💬 ${esc(r.comment)}</div>` : ""}
-          <div class="meta" style="font-size:12px">#${r.id} · ${esc(fmtDate(r.date))} · Yuborilgan: ${esc(fmtCreated(r.created_at))} · ${esc(r.lang).toUpperCase()}${r.tg_sent ? " · Telegram ✓" : ""}</div>
+          <div class="meta" style="font-size:14px">#${r.id} · ${esc(fmtDate(r.date))} · Yuborilgan: ${esc(fmtCreated(r.created_at))} · ${esc(r.lang).toUpperCase()}${r.tg_sent ? " · Telegram ✓" : ""}</div>
         </div>
         <div class="act">
           ${r.status !== "confirmed" ? `<button class="btn sm" data-st="confirmed" data-id="${r.id}">Tasdiqlash</button>` : ""}
@@ -331,8 +376,8 @@ function renderMenu() {
   $("#f-category").innerHTML = menu.categories.map(c => `<option value="${esc(c.id)}">${esc(c.name.uz)}</option>`).join("");
   $("#clist").innerHTML = menu.categories.map(c => {
     const n = menu.dishes.filter(d => d.category === c.id).length;
-    return `<tr><td><b>${esc(c.name.uz)}</b><div class="muted" style="font-size:13px">${esc(c.name.ru)} · ${esc(c.name.en)}</div></td>
-      <td>${n}</td><td>${c.sort ?? ""}</td>
+    return `<tr><td><b>${esc(c.name.uz)}</b><div class="muted" style="font-size:15px">${esc(c.name.ru)} · ${esc(c.name.en)}</div></td>
+      <td>${n} ta taom</td><td>O'rni: ${c.sort ?? ""}</td>
       <td style="white-space:nowrap"><button class="btn sm" data-cedit="${esc(c.id)}">Tahrirlash</button>
       <button class="btn sm red" data-cdel="${esc(c.id)}" ${n ? `title="Avval ${n} ta taomni boshqa bo'limga o'tkazing"` : ""}>O'chirish</button></td></tr>`;
   }).join("");
@@ -341,7 +386,7 @@ function renderMenu() {
     if (!ds.length) return "";
     return `<tr><td class="cat" colspan="5">${esc(c.name.uz)}</td></tr>` + ds.map(d => `
       <tr class="${d.available ? "" : "off"}">
-        <td><b>${esc(d.name.uz)}</b><div class="muted" style="font-size:13px">${esc(d.name.ru)}</div></td>
+        <td><b>${esc(d.name.uz)}</b><div class="muted" style="font-size:15px">${esc(d.name.ru)}</div></td>
         <td>${esc(d.portion)}</td>
         <td class="num"><input type="number" min="0" step="1000" value="${d.price}" data-price="${d.id}" aria-label="Narx"></td>
         <td><label class="sw"><input type="checkbox" data-av="${d.id}" ${d.available ? "checked" : ""} aria-label="Bor"></label></td>
