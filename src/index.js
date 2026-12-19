@@ -87,8 +87,13 @@ async function reserve(req, env) {
   if (pd.length === 12 && pd.startsWith("998")) pd = pd.slice(3);
   if (pd.length !== 9) errors.push("phone");
   else r.phone = `+998 ${pd.slice(0, 2)} ${pd.slice(2, 5)} ${pd.slice(5, 7)} ${pd.slice(7)}`;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) errors.push("date");
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time)) errors.push("time");
+  // Sana: bugundan (Toshkent vaqti, UTC+5) 1 yilgacha
+  const tash = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+  const maxD = new Date(Date.now() + 5 * 3600e3 + 366 * 86400e3).toISOString().slice(0, 10);
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(r.date) && new Date(r.date + "T00:00:00Z").toISOString().slice(0, 10) === r.date;
+  if (!real || r.date < tash || r.date > maxD) errors.push("date");
+  // Vaqt: 24 soatlik, bron 09:00 – 22:30 oralig'ida
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) || r.time < "09:00" || r.time > "22:30") errors.push("time");
   if (errors.length) return json({ ok: false, error: "invalid", fields: errors }, 400);
 
   let id = null;
