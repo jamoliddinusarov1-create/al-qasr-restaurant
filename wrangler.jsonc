@@ -12,13 +12,18 @@
     "run_worker_first": ["/api/*"]
   },
 
+  // Internetdagi D1 baza (Cloudflare'da yaratilgan alqasr-db)
+  "d1_databases": [
+    { "binding": "DB", "database_name": "alqasr-db", "database_id": "462a49b8-b51e-42a6-9fbc-7f8971671feb", "migrations_dir": "migrations" }
+  ],
+  // Dashboard'da qo'shilgan o'zgaruvchilar deploy paytida o'chib ketmasin
+  "keep_vars": true,
+
   "workers_dev": true,
   "preview_urls": false,
   "observability": { "enabled": true },
 
   // Noutbukda ishlatish uchun: D1 baza bilan (npm run dev).
-  // Internetdagi sayt hozircha bazasiz ishlaydi: menyu public/data/menu.json dan,
-  // bronlar esa Telegram'ga boradi (secret'lar qo'shilsa). README ga qarang.
   "env": {
     "local": {
       "d1_databases": [

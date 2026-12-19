@@ -282,7 +282,7 @@ export default {
         if (!img) return new Response("Not found", { status: 404 });
         return new Response(new Uint8Array(img.data), { headers: { "Content-Type": img.mime, "Cache-Control": "public, max-age=31536000, immutable" } });
       }
-      if (path === "/api/health") return json({ ok: true, db: await hasDb(env), telegram: !!(env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT_ID) });
+      if (path === "/api/health") return json({ ok: true, v: 3, binding: !!env.DB, db: await hasDb(env), telegram: !!(env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT_ID) });
       if (path.startsWith("/api/admin")) return await admin(req, env, path);
       if (path.startsWith("/api/")) return json({ ok: false, error: "not_found" }, 404);
     } catch (e) {

@@ -93,16 +93,18 @@ Admin panelda taomni ochib, **"Rasm yuklash"** tugmasini bosing va rasmni tanlan
 
 GitHub'dagi `main` branchiga yuborilgan har bir o'zgarish Cloudflare'da avtomatik joylanadi (Deploy command: `npx wrangler deploy`).
 
-Internetdagi sayt hozircha **bazasiz** ishlaydi: menyu `public/data/menu.json` faylidan olinadi. Bron formasi esa Telegram'ga xabar yuboradi, lekin buning uchun quyidagi secret'larni qo'shish kerak. Ular qo'shilmaguncha forma demo rejimda ishlaydi.
+Internetdagi sayt `alqasr-db` D1 bazasiga ulangan (`wrangler.jsonc`).
 
-**Telegram'ni internetdagi saytga ulash:** Cloudflare → Workers & Pages → al-qasr-restaurant → **Settings → Variables and Secrets** bo'limiga kiring. U yerga `TELEGRAM_TOKEN` va `TELEGRAM_CHAT_ID` ni **Secret** turida qo'shing, so'ng saqlang.
+**Secret'lar:** Cloudflare → Workers & Pages → al-qasr-restaurant → **Settings → Variables and Secrets** bo'limida `ADMIN_PASSWORD`, `TELEGRAM_TOKEN` va `TELEGRAM_CHAT_ID` ni **Secret** turida qo'shing. Secret'lar keyingi deploylarda o'chib ketmaydi.
 
-**Bazani internetda ham yoqish (keyinroq, mijoz rozi bo'lganda):**
-1. `npx wrangler login`
-2. `npx wrangler d1 create alqasr-db` buyrug'ini bering. U `database_id` beradi.
-3. `wrangler.jsonc` faylida `"env"` blokidagi `d1_databases` ni yuqori darajaga ko'chiring va haqiqiy `database_id` ni yozing.
-4. `npx wrangler d1 migrations apply alqasr-db --remote`, so'ng `npx wrangler d1 execute alqasr-db --remote --file=seed/seed.sql`
-5. Cloudflare'da `ADMIN_PASSWORD` secret'ini qo'shing va o'zgarishni GitHub'ga push qiling.
+**Internetdagi bazaga jadvallar va menyuni yuklash (bir marta):**
+```
+npx wrangler login
+npx wrangler d1 migrations apply alqasr-db --remote
+npx wrangler d1 execute alqasr-db --remote --file=seed/seed.sql
+```
+Keyinchalik `migrations/` papkasiga yangi fayl qo'shilsa, faqat ikkinchi buyruqni qayta ishga tushiring.
+Diqqat: `seed.sql` menyuni boshlang'ich holatga qaytaradi. Uni internetdagi bazada qayta ishga tushirsangiz, admin paneldagi menyu o'zgarishlari o'chib ketadi (bronlarga ta'sir qilmaydi).
 
 Hammasi Cloudflare'ning bepul tarifida ishlaydi: kuniga 100 000 so'rov va 5 GB gacha D1 baza.
 
