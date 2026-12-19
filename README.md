@@ -77,7 +77,7 @@ npm run dev
 
 ## Taom rasmlari
 
-Admin panelda taomni ochib, **"Kompyuterdan tanlash"** tugmasini bosing va rasmni tanlang. Rasm avtomatik ravishda 1200px gacha kichraytiriladi va bazaga saqlanadi (`/api/img/<raqam>` manzilida turadi). Keyin **Saqlash** tugmasini bosish kerak.
+Admin panelda taomni ochib, **"Rasm yuklash"** tugmasini bosing va rasmni tanlang (telefonda galereya yoki kamera ochiladi). Rasm avtomatik ravishda 1200px gacha kichraytiriladi va bazaga saqlanadi (`/api/img/<raqam>` manzilida turadi). Keyin **Saqlash** tugmasini bosish kerak.
 
 ## Foydali buyruqlar
 
