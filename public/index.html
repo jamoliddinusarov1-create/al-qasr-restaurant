@@ -203,13 +203,13 @@
         <p class="muted" data-i="fb.lead">Fikringiz biz uchun muhim. Taklif, murojaat yoki shikoyatingizni yozing — rasm yoki video ham biriktirishingiz mumkin.</p>
       </div>
       <form id="fform" class="card-form" novalidate>
-        <label><span data-i="fb.type">Murojaat turi</span>
+        <div role="group" aria-labelledby="fb-type-l"><span class="lbl" id="fb-type-l" data-i="fb.type">Murojaat turi</span>
           <div class="type-seg" id="fb-seg">
             <button type="button" data-k="suggest" class="on" data-i="fb.suggest">💡 Taklif</button>
             <button type="button" data-k="inquiry" data-i="fb.inquiry">✉️ Murojaat</button>
             <button type="button" data-k="complaint" data-i="fb.complaint">⚠️ Shikoyat</button>
           </div>
-        </label>
+        </div>
         <div class="row">
           <label><span data-i="fb.name">Ism (ixtiyoriy)</span><input id="f-name" name="name" autocomplete="name"></label>
           <label><span data-i="fb.phone">Telefon (ixtiyoriy)</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></label>

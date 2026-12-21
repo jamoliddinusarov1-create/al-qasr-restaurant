@@ -11,7 +11,9 @@ TELEGRAM_CHAT_ID=
 # /admin paneliga kiradigan login va parol. Bu birinchi marta bazaga yoziladi,
 # keyin superadmin paneldan parolni masofadan o'zgartirsa bo'ladi.
 ADMIN_USER=admin
-ADMIN_PASSWORD=alqasr2026
+# MAJBURIY: standart parol yo'q. Bo'sh qolsa, admin panelga kirib bo'lmaydi.
+# Kuchli parol yozing (kamida 12 belgi). Internetda bu Cloudflare Secret bo'ladi.
+ADMIN_PASSWORD=
 
 # --- Yashirin SUPERADMIN (EGASI) ---
 # Faqat siz bilasiz. Mijoz panelida bu ko'rinmaydi. Bu login-parol bilan

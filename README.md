@@ -80,7 +80,7 @@ Raqamni `TELEGRAM_CHAT_ID=` qatoriga yozing va `npm run dev` ni qayta ishga tush
 
 ## Admin panel
 
-`/admin` sahifasiga kirib, `.dev.vars` faylidagi `ADMIN_PASSWORD` parolini kiriting.
+`/admin` sahifasiga kirib, `.dev.vars` faylidagi `ADMIN_PASSWORD` parolini kiriting. Standart parol yo'q: `ADMIN_PASSWORD` bo'sh bo'lsa, kirib bo'lmaydi.
 - **Bronlar** bo'limida bronlarni tasdiqlash, bajarilgan yoki bekor qilingan deb belgilash va o'chirish mumkin.
 - **Menyu** bo'limida narxni o'zgartirib Enter bosasiz. "Bor" belgisini olib tashlasangiz, taom saytdan yashiriladi. Shu yerda taomni tahrirlash yoki yangi taom qo'shish ham mumkin.
 - **Bo'limlar**: "+ Yangi bo'lim" tugmasi bilan yangi bo'lim qo'shiladi (yangi taom oynasidagi "+ Bo'lim" tugmasi ham shu ishni qiladi). Bo'limni qayta nomlash va o'rnini o'zgartirish mumkin. Bo'limni faqat ichida taom qolmaganda o'chirish mumkin. Bo'sh bo'lim saytda ko'rinmaydi.
@@ -99,6 +99,13 @@ npm run dev
 ## Taom rasmlari
 
 Admin panelda taomni ochib, **"Rasm yuklash"** tugmasini bosing va rasmni tanlang (telefonda galereya yoki kamera ochiladi). Rasm avtomatik ravishda 1200px gacha kichraytiriladi va bazaga saqlanadi (`/api/img/<raqam>` manzilida turadi). Keyin **Saqlash** tugmasini bosish kerak.
+
+## Xavfsizlik
+
+- **Login:** bitta IP'dan 5 ta xato urinishdan keyin 15 daqiqa, takrorlansa 1 soat, keyin 24 soat bloklanadi. Blokni qo'lda ochish: `npx wrangler d1 execute alqasr-db --remote --command "DELETE FROM rate_limits WHERE key LIKE 'login:%' OR key LIKE 'lock:%'"`
+- **Formalar:** har bir forma uchun bitta IP'dan 10 daqiqada 10 ta, kuniga 60 ta so'rov. Bir xil telefon + forma 60 soniya ichida takrorlansa, bloklanadi.
+- **Telegram:** xabar fonda yuboriladi. Yetib bormagan yozuv yonida admin panelda **"Telegramga yuborish"** tugmasi chiqadi. Biriktirilgan fayl bazada saqlanmaydi, qayta yuborishda faqat matn ketadi.
+- Admin paroli almashtirilsa yoki admin o'chirilsa, uning ochiq sessiyalari darhol yopiladi.
 
 ## Foydali buyruqlar
 

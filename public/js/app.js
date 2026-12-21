@@ -10,6 +10,8 @@ try { lang = localStorage.getItem("alqasr-lang") || "uz"; } catch (e) {}
 if (!T[lang]) lang = "uz";
 
 const t = k => (T[lang] && T[lang][k]) || T.uz[k] || k;
+// 409 = bir xil so'rov hozirgina qabul qilingan, 429 = juda ko'p urinish
+const errText = (err, base) => t({ 409: "err.dup", 429: "err.many" }[err.message] || base);
 const st = { menu: null, cat: "all", q: "", f: new Set() };
 
 function applyLang() {
@@ -221,7 +223,7 @@ form.addEventListener("submit", async e => {
     }
     form.reset(); $("#r-guests").value = 2; phoneIn.value = PFX;
   } catch (err) {
-    msg.className = "msg err"; msg.textContent = t("res.err");
+    msg.className = "msg err"; msg.textContent = errText(err, "res.err");
   } finally { send.disabled = false; }
 });
 form.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
@@ -332,7 +334,7 @@ if (aform) {
       if (!r.ok || !out.ok) throw new Error(r.status);
       amsg.className = "msg ok"; amsg.textContent = t("apply.ok");
       aform.reset(); aphone.value = "+998 ";
-    } catch (err) { amsg.className = "msg err"; amsg.textContent = t("form.err"); }
+    } catch (err) { amsg.className = "msg err"; amsg.textContent = errText(err, "form.err"); }
     finally { asend.disabled = false; }
   });
 }
@@ -368,7 +370,7 @@ if (fform) {
       if (!r.ok || !out.ok) throw new Error(r.status);
       fmsg.className = "msg ok"; fmsg.textContent = t("form.ok");
       fform.reset(); $("#f-fname").hidden = true; $$("#fb-seg button").forEach((x, i) => x.classList.toggle("on", i === 0)); fbKind = "suggest";
-    } catch (err) { fmsg.className = "msg err"; fmsg.textContent = t("form.err"); }
+    } catch (err) { fmsg.className = "msg err"; fmsg.textContent = errText(err, "form.err"); }
     finally { fsend.disabled = false; }
   });
   fform.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));

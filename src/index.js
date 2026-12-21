@@ -17,6 +17,16 @@ const FB_KINDS = {
 };
 const SESSION_TTL = 30 * 86400 * 1000; // 30 kun
 
+const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+const LOGIN_MAX = 5;                             // bitta IP uchun xato urinishlar soni
+const LOGIN_LOCKS = [15 * MIN, HOUR, DAY];       // 1-, 2-, 3-bloklash muddati
+const FORM_LIMITS = [["10m", 10, 10 * MIN], ["1d", 60, DAY]]; // har forma uchun, bitta IP
+const DUP_WINDOW = MIN;                          // bir xil telefon + forma
+const MAX_MEDIA = 25_000_000;
+// Ilgari kodda va README'da ochiq turgan parol. Hech qachon qabul qilinmaydi.
+const LEAKED_PASSWORDS = ["alqasr2026"];
+const isLeaked = pw => LEAKED_PASSWORDS.includes(String(pw));
+
 const json = (data, status = 200, headers = {}) =>
   new Response(JSON.stringify(data), {
     status,
@@ -51,6 +61,56 @@ async function hasSections(env) {
   if (!env.DB) return false;
   try { await env.DB.prepare("SELECT 1 FROM settings LIMIT 1").first(); return true; } catch { return false; }
 }
+
+// ---------- cheklovlar (D1: rate_limits, 0004 migratsiyasi) ----------
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Faqat Cloudflare qo'yadigan sarlavha ishlatiladi (X-Forwarded-For ni mijoz soxtalashtira oladi).
+// IPv6 da bitta foydalanuvchi butun /64 ga ega, shuning uchun /64 bo'yicha hisoblanadi.
+function clientIp(req) {
+  const ip = (req.headers.get("CF-Connecting-IP") || "unknown").toLowerCase();
+  if (!ip.includes(":")) return ip;
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1); // ::ffff:1.2.3.4
+  const [head, tail] = ip.split("::");
+  const h = head ? head.split(":") : [], t = tail ? tail.split(":") : [];
+  const full = tail === undefined ? h : [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill("0"), ...t];
+  return full.slice(0, 4).map(x => x.replace(/^0+(?=.)/, "")).join(":") + "::/64";
+}
+// Bitta SQL so'rovda sanaydi, parallel so'rovlar cheklovni aylanib o'ta olmaydi
+async function hit(env, key, windowMs) {
+  const now = Date.now();
+  if (Math.random() < 0.02) await env.DB.prepare("DELETE FROM rate_limits WHERE reset_at <= ?").bind(now).run();
+  return env.DB.prepare(
+    `INSERT INTO rate_limits (key,hits,reset_at) VALUES (?1,1,?2)
+     ON CONFLICT(key) DO UPDATE SET
+       hits = CASE WHEN reset_at <= ?3 THEN 1 ELSE hits + 1 END,
+       reset_at = CASE WHEN reset_at <= ?3 THEN ?2 ELSE reset_at END
+     RETURNING hits, reset_at`
+  ).bind(key, now + windowMs, now).first();
+}
+const release = (env, key) => env.DB.prepare("DELETE FROM rate_limits WHERE key = ?").bind(key).run().catch(() => {});
+const tooMany = resetAt => {
+  const sec = Math.max(1, Math.ceil((resetAt - Date.now()) / 1000));
+  return json({ ok: false, error: "too_many", retry_after: sec }, 429, { "Retry-After": String(sec) });
+};
+// Ommaviy formalar. Hisoblagich ishlamasa (masalan migratsiya yo'q), bron yo'qolmasligi uchun o'tkazib yuboriladi.
+async function formGuard(req, env, form) {
+  if (req.headers.get("Sec-Fetch-Site") === "cross-site") return json({ ok: false, error: "forbidden" }, 403);
+  if (!env.DB) return null;
+  try {
+    const ip = clientIp(req);
+    for (const [name, max, win] of FORM_LIMITS) {
+      const h = await hit(env, `form:${form}:${name}:${ip}`, win);
+      if (h.hits > max) return tooMany(h.reset_at);
+    }
+  } catch (e) { console.error("rate_limit", e); }
+  return null;
+}
+// true = birinchi marta (yoki hisoblagich ishlamadi), false = muddat ichida takror
+async function claim(env, key, windowMs) {
+  if (!env.DB) return true;
+  try { return (await hit(env, key, windowMs)).hits === 1; } catch (e) { console.error("claim", e); return true; }
+}
+const duplicate = () => json({ ok: false, error: "duplicate", retry_after: DUP_WINDOW / 1000 }, 409);
 
 // ---------- parol (PBKDF2) ----------
 const te = new TextEncoder();
@@ -150,36 +210,132 @@ async function getContent(env, { all = false } = {}) {
 }
 
 // ---------- telegram ----------
+async function tgCall(env, method, init, timeoutMs) {
+  try {
+    const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`, { method: "POST", ...init, signal: AbortSignal.timeout(timeoutMs) });
+    const d = await r.json().catch(() => ({}));
+    return { ok: !!(r.ok && d.ok), reason: d.description || (r.ok ? undefined : `http_${r.status}`) };
+  } catch (e) {
+    // Xato matnida token bo'lishi mumkin, shuning uchun faqat turi qaytariladi
+    return { ok: false, reason: e?.name === "TimeoutError" ? "timeout" : "network" };
+  }
+}
 async function sendTelegram(env, text, { topic } = {}) {
   if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) return { ok: false, reason: "not_configured" };
   const body = { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "HTML", disable_web_page_preview: true };
   const tid = topic && env[topic];
   if (tid) body.message_thread_id = Number(tid);
-  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/sendMessage`, {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
-  });
-  const d = await r.json().catch(() => ({}));
-  return { ok: r.ok && d.ok, reason: d.description };
+  return tgCall(env, "sendMessage", { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 8000);
 }
-async function sendTelegramMedia(env, file, caption, { topic } = {}) {
+async function sendTelegramMedia(env, file, caption, { topic, asDocument = false } = {}) {
   if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) return { ok: false, reason: "not_configured" };
   const mime = file.type || "";
-  const method = mime.startsWith("image/") ? "sendPhoto" : mime.startsWith("video/") ? "sendVideo" : "sendDocument";
+  const method = asDocument ? "sendDocument" : mime.startsWith("image/") ? "sendPhoto" : mime.startsWith("video/") ? "sendVideo" : "sendDocument";
   const field = method === "sendPhoto" ? "photo" : method === "sendVideo" ? "video" : "document";
   const fd = new FormData();
   fd.set("chat_id", env.TELEGRAM_CHAT_ID);
-  fd.set("caption", caption.slice(0, 1024));
+  fd.set("caption", caption);
   fd.set("parse_mode", "HTML");
   const tid = topic && env[topic];
   if (tid) fd.set("message_thread_id", String(Number(tid)));
   fd.set(field, file, file.name || "media");
-  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_TOKEN}/${method}`, { method: "POST", body: fd });
-  const d = await r.json().catch(() => ({}));
-  return { ok: r.ok && d.ok, reason: d.description };
+  return tgCall(env, method, { body: fd }, 18000);
+}
+
+// Baza qatoridan Telegram xabari. Birinchi yuborish ham, qayta yuborish ham shu yerdan o'tadi.
+const FORMS = {
+  reservations: {
+    topic: () => "TG_TOPIC_BOOKING",
+    text: r => [
+      `🍽 <b>Yangi bron${r.id ? " #" + r.id : ""} — Al Qasr</b>`,
+      `👤 ${htmlEsc(r.name)}`,
+      `📞 ${htmlEsc(r.phone)}`,
+      `📅 ${r.date.split("-").reverse().join("/")}  ⏰ ${r.time}`,
+      `👥 Mehmonlar: ${r.guests}`,
+      `🏷 ${TYPES[r.type]}`,
+      r.comment ? `💬 ${htmlEsc(r.comment)}` : "",
+      `🌐 Til: ${r.lang.toUpperCase()}`,
+    ],
+  },
+  feedback: {
+    topic: r => FB_KINDS[r.kind].topic,
+    text: r => [
+      `${FB_KINDS[r.kind].label} <b>${r.id ? "#" + r.id + " " : ""}— Al Qasr</b>`,
+      r.name ? `👤 ${htmlEsc(r.name)}` : "",
+      r.phone ? `📞 ${htmlEsc(r.phone)}` : "",
+      r.message ? `💬 ${htmlEsc(r.message)}` : "",
+      `🌐 ${r.lang.toUpperCase()}`,
+    ],
+  },
+  applications: {
+    topic: () => "TG_TOPIC_VACANCY",
+    text: r => [
+      `🧑‍🍳 <b>Yangi ariza${r.id ? " #" + r.id : ""} — Al Qasr</b>`,
+      r.position ? `📌 Lavozim: ${htmlEsc(r.position)}` : "",
+      `👤 ${htmlEsc(r.name)}`,
+      `📞 ${htmlEsc(r.phone)}`,
+      `🎂 Yosh: ${r.age}`,
+      `🌐 ${r.lang.toUpperCase()}`,
+    ],
+  },
+};
+// Yozuvni Telegramga yuboradi va tg_sent ni belgilaydi.
+// feedback.has_media: 0 = fayl yo'q, 1 = fayl bor, 2 = fayl Telegramga yetib bormagan
+async function deliver(env, table, row, file = null) {
+  const lock = `tg:${table}:${row.id}`;
+  if (row.id && !(await claim(env, lock, MIN))) return { ok: false, reason: "in_progress" };
+  const lines = FORMS[table].text(row).filter(Boolean), text = lines.join("\n"), opt = { topic: FORMS[table].topic(row) };
+  let tg, mediaLost = false;
+  if (row.has_media) {
+    // Telegram izohi 1024 belgigacha: uzun matn alohida xabar bo'lib ketadi
+    const long = text.length > 1024;
+    let media = { ok: false, reason: "no_file" };
+    if (file) {
+      media = await sendTelegramMedia(env, file, long ? lines[0] : text, opt);
+      // Masalan 10 MB dan katta rasm: sendPhoto rad etadi, hujjat sifatida o'tadi
+      if (!media.ok && !["timeout", "network", "not_configured"].includes(media.reason))
+        media = await sendTelegramMedia(env, file, long ? lines[0] : text, { ...opt, asDocument: true });
+    }
+    mediaLost = !media.ok;
+    tg = media.ok && !long ? media
+      : await sendTelegram(env, text + (mediaLost ? "\n📎 Mijoz fayl biriktirgan, lekin fayl yetib kelmadi" : ""), opt);
+  } else tg = await sendTelegram(env, text, opt);
+
+  if (!tg.ok) console.error("telegram", table, row.id, tg.reason);
+  if (row.id) {
+    if (tg.ok) await env.DB.prepare(`UPDATE ${table} SET tg_sent = 1 WHERE id = ?`).bind(row.id).run();
+    if (mediaLost) await env.DB.prepare("UPDATE feedback SET has_media = 2 WHERE id = ?").bind(row.id).run();
+    await release(env, lock);
+  }
+  return tg;
+}
+// Yozuv bazada bo'lsa javob darhol qaytadi, Telegram fonda ketadi.
+// Baza bo'lmasa Telegram yagona nusxa, shuning uchun natijasi kutiladi.
+async function finishForm(env, ctx, table, row, file) {
+  if (row.id) {
+    ctx.waitUntil(deliver(env, table, row, file).catch(e => console.error("deliver", e)));
+    return json({ ok: true, id: row.id });
+  }
+  const tg = await deliver(env, table, row, file);
+  if (tg.reason === "not_configured") return json({ ok: true, demo: true });
+  return tg.ok ? json({ ok: true, id: null }) : json({ ok: false, error: "telegram_failed" }, 502);
+}
+// Takrorni bloklab, bazaga yozadi. Yozish xato bersa, mijoz darhol qayta urina oladi.
+async function saveForm(env, ctx, table, dupKey, row, { db, file = null }) {
+  const key = `dup:${table}:${dupKey}`;
+  if (!(await claim(env, key, DUP_WINDOW))) return duplicate();
+  try {
+    return await finishForm(env, ctx, table, db ? { ...row, id: await insertRow(env, table, row) } : row, file);
+  } catch (e) {
+    if (env.DB) await release(env, key);
+    throw e;
+  }
 }
 
 // ---------- reservation ----------
-async function reserve(req, env) {
+async function reserve(req, env, ctx) {
+  const blocked = await formGuard(req, env, "reserve");
+  if (blocked) return blocked;
   let d;
   try { d = await req.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   if (d.website) return json({ ok: true }); // honeypot
@@ -202,39 +358,19 @@ async function reserve(req, env) {
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time) || r.time < "09:00" || r.time > "22:30") errors.push("time");
   if (errors.length) return json({ ok: false, error: "invalid", fields: errors }, 400);
 
-  let id = null;
-  const db = await hasDb(env);
-  if (db) {
-    const res = await env.DB.prepare(
-      "INSERT INTO reservations (name,phone,date,time,guests,type,comment,lang) VALUES (?,?,?,?,?,?,?,?) RETURNING id"
-    ).bind(r.name, r.phone, r.date, r.time, r.guests, r.type, r.comment, r.lang).first();
-    id = res?.id ?? null;
-  }
-
-  const text = [
-    `🍽 <b>Yangi bron${id ? " #" + id : ""} — Al Qasr</b>`,
-    `👤 ${htmlEsc(r.name)}`,
-    `📞 ${htmlEsc(r.phone)}`,
-    `📅 ${r.date.split("-").reverse().join("/")}  ⏰ ${r.time}`,
-    `👥 Mehmonlar: ${r.guests}`,
-    `🏷 ${TYPES[r.type]}`,
-    r.comment ? `💬 ${htmlEsc(r.comment)}` : "",
-    `🌐 Til: ${r.lang.toUpperCase()}`,
-  ].filter(Boolean).join("\n");
-
-  const tg = await sendTelegram(env, text, { topic: "TG_TOPIC_BOOKING" });
-  if (db && id && tg.ok) await env.DB.prepare("UPDATE reservations SET tg_sent = 1 WHERE id = ?").bind(id).run();
-  if (!db && tg.reason === "not_configured") return json({ ok: true, demo: true });
-  if (!db && !tg.ok) return json({ ok: false, error: "telegram_failed" }, 502);
-  return json({ ok: true, id, telegram: tg.ok });
+  return saveForm(env, ctx, "reservations", r.phone, r, { db: await hasDb(env) });
 }
 
 // ---------- feedback (taklif / murojaat / shikoyat) ----------
-async function feedback(req, env) {
+async function feedback(req, env, ctx) {
+  const blocked = await formGuard(req, env, "feedback");
+  if (blocked) return blocked;
+  if (+req.headers.get("Content-Length") > MAX_MEDIA + 100_000) return json({ ok: false, error: "too_large" }, 413);
   const ctype = (req.headers.get("Content-Type") || "").split(";")[0].trim();
   let d = {}, file = null;
   if (ctype === "multipart/form-data") {
-    const fd = await req.formData();
+    let fd;
+    try { fd = await req.formData(); } catch { return json({ ok: false, error: "bad_form" }, 400); }
     d = { kind: fd.get("kind"), name: fd.get("name"), phone: fd.get("phone"), message: fd.get("message"), lang: fd.get("lang"), website: fd.get("website") };
     const f = fd.get("media");
     if (f && typeof f === "object" && f.size) file = f;
@@ -246,37 +382,18 @@ async function feedback(req, env) {
   const name = str(d.name, 80), message = str(d.message, 1500), lang = LANGS.includes(d.lang) ? d.lang : "uz";
   const phone = d.phone ? (normPhone(d.phone) || str(d.phone, 30)) : "";
   if (message.length < 3 && !file) return json({ ok: false, error: "invalid", fields: ["message"] }, 400);
-  if (file && file.size > 25_000_000) return json({ ok: false, error: "too_large" }, 413);
+  if (file && file.size > MAX_MEDIA) return json({ ok: false, error: "too_large" }, 413);
 
-  const db = await hasSections(env);
-  let id = null;
-  if (db) {
-    const res = await env.DB.prepare(
-      "INSERT INTO feedback (kind,name,phone,message,has_media,lang) VALUES (?,?,?,?,?,?) RETURNING id"
-    ).bind(kind, name, phone, message, file ? 1 : 0, lang).first();
-    id = res?.id ?? null;
-  }
-
-  const head = [
-    `${FB_KINDS[kind].label} <b>#${id ?? ""} — Al Qasr</b>`,
-    name ? `👤 ${htmlEsc(name)}` : "",
-    phone ? `📞 ${htmlEsc(phone)}` : "",
-    message ? `💬 ${htmlEsc(message)}` : "",
-    `🌐 ${lang.toUpperCase()}`,
-  ].filter(Boolean).join("\n");
-
-  let tg;
-  if (file) tg = await sendTelegramMedia(env, file, head, { topic: FB_KINDS[kind].topic });
-  else tg = await sendTelegram(env, head, { topic: FB_KINDS[kind].topic });
-  if (db && id && tg.ok) await env.DB.prepare("UPDATE feedback SET tg_sent = 1 WHERE id = ?").bind(id).run();
-
-  if (!db && tg.reason === "not_configured") return json({ ok: true, demo: true });
-  if (!db && !tg.ok) return json({ ok: false, error: "telegram_failed" }, 502);
-  return json({ ok: true, id, telegram: tg.ok });
+  // Telefon ixtiyoriy: u bo'lmasa takror IP + matn bo'yicha aniqlanadi
+  const who = normPhone(phone) || `${clientIp(req)}:${toHex(new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(message + (file ? `|${file.name}|${file.size}` : "")))))}`;
+  const row = { kind, name, phone, message, has_media: file ? 1 : 0, lang };
+  return saveForm(env, ctx, "feedback", `${kind}:${who}`, row, { db: await hasSections(env), file });
 }
 
 // ---------- vakansiya ariza (ism, telefon, yosh) ----------
-async function vacancyApply(req, env) {
+async function vacancyApply(req, env, ctx) {
+  const blocked = await formGuard(req, env, "apply");
+  if (blocked) return blocked;
   let d;
   try { d = await req.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   if (d.website) return json({ ok: true }); // honeypot
@@ -296,49 +413,61 @@ async function vacancyApply(req, env) {
     const v = await env.DB.prepare("SELECT title_uz FROM vacancies WHERE id = ?").bind(vacancyId).first();
     if (v) position = v.title_uz;
   }
-  let id = null;
-  if (db) {
-    const res = await env.DB.prepare(
-      "INSERT INTO applications (vacancy_id,position,name,phone,age,lang) VALUES (?,?,?,?,?,?) RETURNING id"
-    ).bind(vacancyId, position, name, phone, age, lang).first();
-    id = res?.id ?? null;
-  }
-
-  const text = [
-    `🧑‍🍳 <b>Yangi ariza${id ? " #" + id : ""} — Al Qasr</b>`,
-    position ? `📌 Lavozim: ${htmlEsc(position)}` : "",
-    `👤 ${htmlEsc(name)}`,
-    `📞 ${htmlEsc(phone)}`,
-    `🎂 Yosh: ${age}`,
-    `🌐 ${lang.toUpperCase()}`,
-  ].filter(Boolean).join("\n");
-
-  const tg = await sendTelegram(env, text, { topic: "TG_TOPIC_VACANCY" });
-  if (db && id && tg.ok) await env.DB.prepare("UPDATE applications SET tg_sent = 1 WHERE id = ?").bind(id).run();
-  if (!db && tg.reason === "not_configured") return json({ ok: true, demo: true });
-  if (!db && !tg.ok) return json({ ok: false, error: "telegram_failed" }, 502);
-  return json({ ok: true, id, telegram: tg.ok });
+  const row = { vacancy_id: vacancyId, position, name, phone, age, lang };
+  return saveForm(env, ctx, "applications", `${phone}:${vacancyId || ""}`, row, { db });
 }
 
 // ---------- auth ----------
 async function bootstrapAdmins(env) {
   // admins jadvali bo'sh bo'lsa, env dan boshlang'ich admin (va super) yaratiladi
   const c = await env.DB.prepare("SELECT COUNT(*) AS n FROM admins").first();
-  if (c.n > 0) return;
+  if (c.n > 0) return true;
+  // Secret yo'q (yoki eski ochiq parol) bo'lsa admin yaratilmaydi: standart parol yo'q
+  const ap = env.ADMIN_PASSWORD;
+  if (!ap || isLeaked(ap)) return false;
   const au = (env.ADMIN_USER || "admin").toLowerCase();
-  const ap = env.ADMIN_PASSWORD || "alqasr2026";
   await env.DB.prepare("INSERT OR IGNORE INTO admins (username,pass_hash,role) VALUES (?,?,?)")
     .bind(au, await hashPassword(ap), "admin").run();
   if (env.SUPERADMIN_USER && env.SUPERADMIN_PASSWORD) {
     await env.DB.prepare("INSERT OR IGNORE INTO admins (username,pass_hash,role) VALUES (?,?,?)")
       .bind(env.SUPERADMIN_USER.toLowerCase(), await hashPassword(env.SUPERADMIN_PASSWORD), "super").run();
   }
+  return true;
 }
+const dropSessions = (env, adminId) => env.DB.prepare("DELETE FROM sessions WHERE admin_id = ?").bind(adminId).run();
+// Mavjud bo'lmagan login ham xuddi shuncha vaqt oladi (loginni taxmin qilib bo'lmasin)
+const DUMMY_HASH = `pbkdf2$100000$${"0".repeat(32)}$${"0".repeat(64)}`;
+
 async function login(req, env) {
-  if (!(await hasSections(env))) return json({ ok: false, error: "db_not_ready", hint: "wrangler d1 migrations apply" }, 503);
+  const notReady = () => json({ ok: false, error: "db_not_ready", hint: "wrangler d1 migrations apply" }, 503);
+  if (!(await hasSections(env))) return notReady();
+  // Urinish parol tekshirilishidan OLDIN sanaladi. Hisoblagichsiz login ishlamaydi.
+  const ip = clientIp(req), key = `login:${ip}`;
+  let h;
+  try { h = await hit(env, key, LOGIN_LOCKS[0]); } catch (e) { console.error("login_limit", e); return notReady(); }
+  if (h.hits > LOGIN_MAX) return tooMany(h.reset_at);
+
+  const res = await checkLogin(req, env);
+  if (res.ok || res.status === 503) { // 503 = secret/baza sozlanmagan, bu taxmin emas
+    // Faqat shu urinish qaytariladi: to'g'ri kirish oldingi xatolarni o'chirmaydi
+    await env.DB.prepare("UPDATE rate_limits SET hits = hits - 1 WHERE key = ? AND hits > 0").bind(key).run();
+    return res;
+  }
+  if (h.hits >= LOGIN_MAX) {
+    const n = (await hit(env, `lock:${ip}`, DAY)).hits;
+    const until = Date.now() + LOGIN_LOCKS[Math.min(n, LOGIN_LOCKS.length) - 1];
+    await env.DB.prepare("UPDATE rate_limits SET reset_at = ? WHERE key = ?").bind(until, key).run();
+    console.warn("login_locked", ip, n);
+    return tooMany(until);
+  }
+  await sleep(300 * 2 ** (h.hits - 1)); // 0.3, 0.6, 1.2, 2.4 soniya
+  return res;
+}
+async function checkLogin(req, env) {
   const d = await req.json().catch(() => ({}));
   const username = str(d.username, 60).toLowerCase(), password = String(d.password ?? "");
   if (!username || !password) return json({ ok: false, error: "missing" }, 400);
+  if (isLeaked(password)) return json({ ok: false, error: "default_password_blocked" }, 403);
 
   let role = null, adminId = null, uname = username;
   // 1) env superadmin (har doim ishlaydi, yashirin)
@@ -347,13 +476,18 @@ async function login(req, env) {
     role = "super";
   }
   if (!role) {
-    await bootstrapAdmins(env);
+    if (!(await bootstrapAdmins(env))) return json({ ok: false, error: "admin_not_configured" }, 503);
     const row = await env.DB.prepare("SELECT * FROM admins WHERE username = ? AND active = 1").bind(username).first();
-    if (row && await verifyPassword(password, row.pass_hash)) { role = row.role; adminId = row.id; uname = row.username; }
-    // legacy: DB da yo'q bo'lsa, env ADMIN_PASSWORD
-    else if (!row && timingEqual(username, (env.ADMIN_USER || "admin").toLowerCase()) && env.ADMIN_PASSWORD && timingEqual(password, env.ADMIN_PASSWORD)) {
-      role = "admin";
+    let ok = await verifyPassword(password, row ? row.pass_hash : DUMMY_HASH);
+    // Bazada hali eski ochiq parol tursa, uni yangi ADMIN_PASSWORD secret bilan almashtirish mumkin
+    if (row && !ok && env.ADMIN_PASSWORD && username === (env.ADMIN_USER || "admin").toLowerCase() && timingEqual(password, env.ADMIN_PASSWORD)) {
+      for (const old of LEAKED_PASSWORDS) if (await verifyPassword(old, row.pass_hash)) {
+        await env.DB.prepare("UPDATE admins SET pass_hash = ? WHERE id = ?").bind(await hashPassword(password), row.id).run();
+        await dropSessions(env, row.id);
+        ok = true;
+      }
     }
+    if (row && ok) { role = row.role; adminId = row.id; uname = row.username; }
   }
   if (!role) return json({ ok: false, error: "bad_credentials" }, 401);
 
@@ -371,8 +505,6 @@ async function auth(req, env) {
     const s = await env.DB.prepare("SELECT role, username, expires FROM sessions WHERE token = ?").bind(tok).first();
     if (s && s.expires > Date.now()) return { role: s.role, username: s.username };
   }
-  // legacy: Bearer == ADMIN_PASSWORD
-  if (env.ADMIN_PASSWORD && timingEqual(tok, env.ADMIN_PASSWORD)) return { role: "admin", username: "admin" };
   return null;
 }
 
@@ -529,6 +661,15 @@ async function admin(req, env, path) {
   if (path.match(/^\/api\/admin\/(content|videos|vacancies|brands|settings|feedback|applications|admins)/) && !sections)
     return json({ ok: false, error: "db_not_ready", hint: "wrangler d1 migrations apply" }, 503);
 
+  // ---- Telegramga qayta yuborish ----
+  if ((match = path.match(/^\/api\/admin\/(reservations|feedback|applications)\/(\d+)\/resend$/)) && m === "POST") {
+    const row = await env.DB.prepare(`SELECT * FROM ${match[1]} WHERE id = ?`).bind(+match[2]).first();
+    if (!row) return json({ ok: false, error: "not_found" }, 404);
+    if (row.tg_sent) return json({ ok: false, error: "already_sent" }, 409);
+    const tg = await deliver(env, match[1], row);
+    return tg.ok ? json({ ok: true }) : json({ ok: false, error: tg.reason === "in_progress" ? "in_progress" : "telegram_failed", reason: tg.reason }, tg.reason === "in_progress" ? 409 : 502);
+  }
+
   // ---- content (admin ko'rinishi: hammasi) ----
   if (path === "/api/admin/content" && m === "GET") return json({ ok: true, ...(await getContent(env, { all: true })) });
 
@@ -615,7 +756,7 @@ async function admin(req, env, path) {
       const username = str(d.username, 60).toLowerCase().replace(/[^a-z0-9_.-]/g, "");
       const password = String(d.password ?? "");
       const role = d.role === "super" ? "super" : "admin";
-      if (username.length < 3 || password.length < 6) return json({ ok: false, error: "invalid" }, 400);
+      if (username.length < 3 || password.length < 6 || isLeaked(password)) return json({ ok: false, error: "invalid" }, 400);
       if (await env.DB.prepare("SELECT 1 FROM admins WHERE username = ?").bind(username).first()) return json({ ok: false, error: "duplicate" }, 409);
       const id = await insertRow(env, "admins", { username, pass_hash: await hashPassword(password), role, active: 1 });
       return json({ ok: true, id });
@@ -624,8 +765,13 @@ async function admin(req, env, path) {
       const id = +match[1];
       if (m === "PATCH") {
         const d = await req.json().catch(() => ({}));
-        if (typeof d.password === "string" && d.password.length >= 6) await env.DB.prepare("UPDATE admins SET pass_hash = ? WHERE id = ?").bind(await hashPassword(d.password), id).run();
+        if (isLeaked(d.password)) return json({ ok: false, error: "invalid" }, 400);
+        if (typeof d.password === "string" && d.password.length >= 6) {
+          await env.DB.prepare("UPDATE admins SET pass_hash = ? WHERE id = ?").bind(await hashPassword(d.password), id).run();
+          await dropSessions(env, id); // eski parol bilan ochilgan sessiyalar yopiladi
+        }
         if (typeof d.active === "boolean") await env.DB.prepare("UPDATE admins SET active = ? WHERE id = ?").bind(d.active ? 1 : 0, id).run();
+        if (d.active === false) await dropSessions(env, id);
         return json({ ok: true });
       }
       if (m === "DELETE") {
@@ -635,6 +781,7 @@ async function admin(req, env, path) {
           if (supers.n <= 1) return json({ ok: false, error: "last_super" }, 409);
         }
         await env.DB.prepare("DELETE FROM admins WHERE id = ?").bind(id).run();
+        await dropSessions(env, id);
         return json({ ok: true });
       }
     }
@@ -644,16 +791,16 @@ async function admin(req, env, path) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
     let match;
     try {
       if (path === "/api/menu" && req.method === "GET") return json(await getMenu(env, req), 200, { "Cache-Control": "public, max-age=60" });
       if (path === "/api/content" && req.method === "GET") return json(await getContent(env), 200, { "Cache-Control": "public, max-age=30" });
-      if (path === "/api/reserve" && req.method === "POST") return await reserve(req, env);
-      if (path === "/api/feedback" && req.method === "POST") return await feedback(req, env);
-      if (path === "/api/vacancy-apply" && req.method === "POST") return await vacancyApply(req, env);
+      if (path === "/api/reserve" && req.method === "POST") return await reserve(req, env, ctx);
+      if (path === "/api/feedback" && req.method === "POST") return await feedback(req, env, ctx);
+      if (path === "/api/vacancy-apply" && req.method === "POST") return await vacancyApply(req, env, ctx);
       if (path === "/api/admin/login" && req.method === "POST") return await login(req, env);
       if ((match = path.match(/^\/api\/img\/(\d+)$/)) && req.method === "GET") {
         if (!(await hasDb(env))) return new Response("Not found", { status: 404 });

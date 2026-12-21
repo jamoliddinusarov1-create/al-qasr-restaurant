@@ -137,6 +137,27 @@ dialog form{gap:16px;padding:24px}
 #tab-res{padding-top:20px}
 .stat b{font-family:Manrope,system-ui,sans-serif;font-weight:800;font-variant-numeric:lining-nums tabular-nums}
 @media(max-width:640px){#tab-res{padding-top:16px}}
+
+/* --- Telefon va planshetga moslash --- */
+main>section:not(#tab-res){padding-top:28px}
+main{padding-bottom:80px!important}
+#siteform{display:grid;gap:16px}
+.res,.mt td,.toast{overflow-wrap:anywhere}
+.tabs button{flex:none;white-space:nowrap}
+@media(max-width:1000px){
+ /* Bo'limlar bitta qatorda, barmoq bilan suriladi */
+ .tabs{order:9;flex:1 1 100%;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
+ .tabs::-webkit-scrollbar{display:none}
+ /* Bronda tugmalar ko'p: ular matn ostiga tushadi */
+ #rlist .res{grid-template-columns:minmax(0,1fr)}
+ #rlist .act{justify-content:flex-start}
+}
+@media(max-width:640px){
+ .bar h1{flex:1 1 100%;line-height:30px}
+ .bar .btn.sm{padding:0 13px;font-size:14px}
+ /* Pastga aylantirilganda faqat bo'limlar qatori tepada qoladi */
+ header{top:-92px}
+}
 </style>
 </head>
 <body>
@@ -419,7 +440,7 @@ async function api(path, opts = {}) {
   const r = await fetch(path, { ...opts, headers: { "Content-Type": "application/json", Authorization: "Bearer " + pass } });
   const d = await r.json().catch(() => ({}));
   if (r.status === 401) { logout(); throw new Error("Parol noto'g'ri"); }
-  if (r.status === 503) throw new Error("Baza tayyor emas. Terminalda: npm run setup");
+  if (r.status === 503) throw new Error("Baza tayyor emas. Migratsiyani ishga tushiring.");
   if (!r.ok || d.ok === false) throw new Error(d.error || "Xatolik " + r.status);
   return d;
 }
@@ -442,6 +463,13 @@ async function start() {
   loadRes(); loadMenu();
 }
 
+const LOGIN_ERR = {
+  db_not_ready: () => "Baza tayyor emas. Migratsiyani ishga tushiring.",
+  admin_not_configured: () => "Admin parol sozlanmagan: Cloudflare'da ADMIN_PASSWORD secret'ini qo'ying.",
+  default_password_blocked: () => "Eski standart parol o'chirilgan. Yangi parol bilan kiring.",
+  too_many: d => { const m = Math.ceil(d.retry_after / 60); return `Juda ko'p urinish. ${m >= 60 ? Math.ceil(m / 60) + " soatdan" : m + " daqiqadan"} keyin qayta urining.`; },
+  server_error: () => "Serverda xatolik. Birozdan keyin qayta urining.",
+};
 $("#lform").addEventListener("submit", async e => {
   e.preventDefault();
   const u = $("#luser").value.trim(), p = $("#pass").value;
@@ -449,7 +477,7 @@ $("#lform").addEventListener("submit", async e => {
   try {
     const r = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: u, password: p }) });
     const d = await r.json().catch(() => ({}));
-    if (!r.ok || !d.ok) { $("#lerr").textContent = r.status === 503 ? "Baza tayyor emas. Migratsiyani ishga tushiring." : "Login yoki parol noto'g'ri"; return; }
+    if (!r.ok || !d.ok) { $("#lerr").textContent = LOGIN_ERR[d.error]?.(d) || "Login yoki parol noto'g'ri"; return; }
     pass = d.token; role = d.role;
     try { sessionStorage.setItem("aq-admin", pass); sessionStorage.setItem("aq-role", role); } catch (er) {}
     start();
@@ -465,6 +493,7 @@ function loadTab(name) {
 $$(".tabs button").forEach(b => b.addEventListener("click", () => {
   $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
   $$("main > section").forEach(s => s.hidden = s.id !== "tab-" + b.dataset.tab);
+  b.scrollIntoView({ block: "nearest", inline: "center" });
   loadTab(b.dataset.tab);
 }));
 
@@ -472,6 +501,17 @@ $("#tgtest").addEventListener("click", async () => {
   try { const d = await api("/api/admin/telegram-test", { method: "POST" }); toast("Telegram'ga xabar yuborildi"); }
   catch (e) { toast("Telegram ishlamadi: token va chat ID ni tekshiring"); }
 });
+
+// Telegramga yetib bormagan yozuvni qayta yuborish
+const resendBtn = (table, r) => r.tg_sent ? "" : `<button class="btn sm" type="button" data-resend="${table}/${r.id}">Telegramga yuborish</button>`;
+async function resend(b, reload) {
+  b.disabled = true;
+  try { await api(`/api/admin/${b.dataset.resend}/resend`, { method: "POST" }); toast("Telegramga yuborildi"); reload(); }
+  catch (e) {
+    toast({ telegram_failed: "Telegram qabul qilmadi. \"Telegram sinovi\" bilan tekshiring", in_progress: "Hozir yuborilmoqda, biroz kuting", already_sent: "Allaqachon yuborilgan" }[e.message] || e.message);
+    if (e.message === "already_sent") reload(); else b.disabled = false;
+  }
+}
 
 // ---------- reservations ----------
 let resAll = [];
@@ -512,12 +552,13 @@ function renderRes() {
           <div class="when">${r.date === today ? "Bugun" : r.date === tomorrow ? "Ertaga" : esc(fmtDate(r.date))}, soat ${esc(r.time)} · ${r.guests} kishi · ${esc(TYPES[r.type] || r.type)}</div>
           <div><a href="tel:${esc(r.phone)}" style="color:var(--gold2)">${esc(r.phone)}</a></div>
           ${r.comment ? `<div class="meta">💬 ${esc(r.comment)}</div>` : ""}
-          <div class="meta" style="font-size:14px">#${r.id} · ${esc(fmtDate(r.date))} · Yuborilgan: ${esc(fmtCreated(r.created_at))} · ${esc(r.lang).toUpperCase()}${r.tg_sent ? " · Telegram ✓" : ""}</div>
+          <div class="meta" style="font-size:14px">#${r.id} · ${esc(fmtDate(r.date))} · Yuborilgan: ${esc(fmtCreated(r.created_at))} · ${esc(r.lang).toUpperCase()}${r.tg_sent ? " · Telegram ✓" : " · Telegram: yuborilmagan"}</div>
         </div>
         <div class="act">
           ${r.status !== "confirmed" ? `<button class="btn sm" data-st="confirmed" data-id="${r.id}">Tasdiqlash</button>` : ""}
           ${r.status !== "done" ? `<button class="btn sm" data-st="done" data-id="${r.id}">Keldi</button>` : ""}
           ${r.status !== "cancelled" ? `<button class="btn sm red" data-st="cancelled" data-id="${r.id}">Bekor</button>` : ""}
+          ${resendBtn("reservations", r)}
           <button class="btn sm red" data-del="${r.id}" title="O'chirish">✕</button>
         </div>
       </article>`).join("") : `<p class="muted">Bu bo'limda bron yo'q.</p>`;
@@ -528,6 +569,7 @@ $("#stats").addEventListener("click", e => { const b = e.target.closest(".stat")
 setInterval(() => { if (pass && !$("#app").hidden && !document.hidden) loadRes(); }, 30000);
 $("#rlist").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.resend) return resend(b, loadRes);
   try {
     if (b.dataset.st) await api("/api/admin/reservations/" + b.dataset.id, { method: "PATCH", body: JSON.stringify({ status: b.dataset.st }) });
     if (b.dataset.del) { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "O'chirilsinmi?"; return; } await api("/api/admin/reservations/" + b.dataset.del, { method: "DELETE" }); }
@@ -830,21 +872,21 @@ async function loadInbox() {
       <article class="res"><div>
         <b>${esc(FB[x.kind] || x.kind)}</b> ${x.phone ? `· <a href="tel:${esc(x.phone)}" style="color:var(--gold2)">${esc(x.phone)}</a>` : ""} ${x.name ? "· " + esc(x.name) : ""}
         ${x.message ? `<div class="meta">💬 ${esc(x.message)}</div>` : ""}
-        <div class="meta" style="font-size:14px">#${x.id}${x.has_media ? " · 📎 fayl Telegramda" : ""} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · Telegram ✓" : ""}</div>
-      </div><div class="act"><button class="btn sm red" data-fdel="${x.id}">O'chirish</button></div></article>`).join("")
+        <div class="meta" style="font-size:14px">#${x.id}${x.has_media === 2 ? " · 📎 fayl yetib kelmadi" : x.has_media ? " · 📎 fayl Telegramda" : ""} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · Telegram ✓" : " · Telegram: yuborilmagan"}</div>
+      </div><div class="act">${resendBtn("feedback", x)}<button class="btn sm red" data-fdel="${x.id}">O'chirish</button></div></article>`).join("")
       : `<p class="muted">Hali murojaat yo'q.</p>`;
     $("#applist").innerHTML = a.applications.length ? a.applications.map(x => `
       <article class="res"><div>
         <b>${esc(x.name)}</b> · <a href="tel:${esc(x.phone)}" style="color:var(--gold2)">${esc(x.phone)}</a>
         <div class="meta">📌 ${esc(x.position || "—")} · 🎂 ${x.age} yosh</div>
-        <div class="meta" style="font-size:14px">#${x.id} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · Telegram ✓" : ""}</div>
-      </div><div class="act"><button class="btn sm red" data-adel="${x.id}">O'chirish</button></div></article>`).join("")
+        <div class="meta" style="font-size:14px">#${x.id} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · Telegram ✓" : " · Telegram: yuborilmagan"}</div>
+      </div><div class="act">${resendBtn("applications", x)}<button class="btn sm red" data-adel="${x.id}">O'chirish</button></div></article>`).join("")
       : `<p class="muted">Hali ariza yo'q.</p>`;
   } catch (e) { $("#fblist").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 $("#ireload").addEventListener("click", loadInbox);
-$("#fblist").addEventListener("click", async e => { const d = e.target.closest("[data-fdel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/feedback/" + d.dataset.fdel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
-$("#applist").addEventListener("click", async e => { const d = e.target.closest("[data-adel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/applications/" + d.dataset.adel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
+$("#fblist").addEventListener("click", async e => { const rs = e.target.closest("[data-resend]"); if (rs) return resend(rs, loadInbox); const d = e.target.closest("[data-fdel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/feedback/" + d.dataset.fdel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
+$("#applist").addEventListener("click", async e => { const rs = e.target.closest("[data-resend]"); if (rs) return resend(rs, loadInbox); const d = e.target.closest("[data-adel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/applications/" + d.dataset.adel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
 
 // -------- Adminlar (faqat super) --------
 let admins = [];
