@@ -25,6 +25,14 @@ uz:{
  "res.t1":"Oddiy stol","res.t2":"Oilaviy xona","res.t3":"VIP xona","res.t4":"Banket / bayram","res.comment":"Izoh","res.send":"Bron so'rovini yuborish",
  "res.sending":"Yuborilmoqda…","res.ok":"Rahmat! So'rovingiz qabul qilindi, tez orada qo'ng'iroq qilamiz.","res.demo":"Demo rejim: so'rov hech qayerga yuborilmadi. Haqiqiy saytda u restoranning Telegram botiga keladi.","res.err":"Yuborib bo'lmadi. Iltimos, qo'ng'iroq qiling: +998 90 378 72 72","res.invalid":"Iltimos, belgilangan maydonlarni to'ldiring.",
  "con.title":"Bizni toping","con.addr":"Manzil","con.addrv":"Termiz shahri, Surxondaryo viloyati","con.phone":"Telefon","con.hours":"Ish vaqti","con.hoursv":"Har kuni, 9:00 – 23:00","con.delivery":"Yetkazib berish","con.deliveryv":"Termiz bo'ylab, telefon orqali buyurtma","con.mapt":"Al Qasr, Termiz","con.showmap":"Xaritani ko'rsatish","con.route":"Yo'nalish olish",
+ "nav.videos":"Videolar","nav.vacancy":"Vakansiya","nav.feedback":"Taklif",
+ "lead.title":"Rahbariyat va hamkorlar","lead.brands":"Bizning brendlarimiz va hamkorlar",
+ "vid.title":"Videolar","vid.lead":"Restoran, taomlar va tadbirlar lavhalari",
+ "job.title":"Bo'sh ish o'rinlari","job.lead":"Jamoamizga qo'shiling","job.ft":"To'liq stavka","job.pt":"Yarim stavka","job.apply":"Ariza topshirish",
+ "apply.title":"Ariza topshirish","apply.pos":"Lavozim","apply.name":"Ism familiya","apply.phone":"Telefon","apply.age":"Yosh","apply.send":"Arizani yuborish","apply.ok":"Rahmat! Arizangiz qabul qilindi, tez orada bog'lanamiz.",
+ "fb.title":"Taklif va shikoyatlar","fb.lead":"Fikringiz biz uchun muhim. Taklif, murojaat yoki shikoyatingizni yozing — rasm yoki video ham biriktirishingiz mumkin.","fb.type":"Murojaat turi","fb.suggest":"💡 Taklif","fb.inquiry":"✉️ Murojaat","fb.complaint":"⚠️ Shikoyat","fb.name":"Ism (ixtiyoriy)","fb.phone":"Telefon (ixtiyoriy)","fb.msg":"Xabaringiz","fb.media":"Rasm yoki video biriktirish","fb.pick":"Fayl tanlang yoki shu yerga tashlang","fb.filetypes":"JPG, PNG yoki MP4 — 25 MB gacha","fb.send":"Yuborish","fb.file":"Tanlangan fayl:",
+ "form.sending":"Yuborilmoqda…","form.ok":"Rahmat! Yuborildi.","form.err":"Yuborib bo'lmadi. Keyinroq urinib ko'ring yoki qo'ng'iroq qiling.","form.invalid":"Iltimos, maydonlarni to'g'ri to'ldiring.",
+ "loc.open":"Yandex'da ochish",
  "foot.note":"© 2026 Al Qasr, Termiz. Demo sayt: taomlar, narxlar va rasmlar taxminiy."
 },
 ru:{
@@ -53,6 +61,14 @@ ru:{
  "res.t1":"Обычный стол","res.t2":"Семейная кабинка","res.t3":"VIP-кабинка","res.t4":"Банкет / праздник","res.comment":"Комментарий","res.send":"Отправить заявку",
  "res.sending":"Отправляем…","res.ok":"Спасибо! Заявка принята, скоро перезвоним.","res.demo":"Демо-режим: заявка никуда не отправлена. На настоящем сайте она придёт в Telegram-бот ресторана.","res.err":"Не удалось отправить. Позвоните: +998 90 378 72 72","res.invalid":"Пожалуйста, заполните отмеченные поля.",
  "con.title":"Как нас найти","con.addr":"Адрес","con.addrv":"г. Термез, Сурхандарьинская область","con.phone":"Телефон","con.hours":"Часы работы","con.hoursv":"Ежедневно, 9:00 – 23:00","con.delivery":"Доставка","con.deliveryv":"По Термезу, заказ по телефону","con.mapt":"Al Qasr, Термез","con.showmap":"Показать карту","con.route":"Построить маршрут",
+ "nav.videos":"Видео","nav.vacancy":"Вакансии","nav.feedback":"Отзывы",
+ "lead.title":"Руководство и партнёры","lead.brands":"Наши бренды и партнёры",
+ "vid.title":"Видео","vid.lead":"Ресторан, блюда и мероприятия",
+ "job.title":"Вакансии","job.lead":"Присоединяйтесь к нашей команде","job.ft":"Полная занятость","job.pt":"Частичная занятость","job.apply":"Откликнуться",
+ "apply.title":"Подать заявку","apply.pos":"Должность","apply.name":"Имя и фамилия","apply.phone":"Телефон","apply.age":"Возраст","apply.send":"Отправить заявку","apply.ok":"Спасибо! Заявка принята, скоро свяжемся.",
+ "fb.title":"Отзывы и жалобы","fb.lead":"Ваше мнение важно. Напишите предложение, обращение или жалобу — можно приложить фото или видео.","fb.type":"Тип обращения","fb.suggest":"💡 Предложение","fb.inquiry":"✉️ Обращение","fb.complaint":"⚠️ Жалоба","fb.name":"Имя (необязательно)","fb.phone":"Телефон (необязательно)","fb.msg":"Ваше сообщение","fb.media":"Прикрепить фото или видео","fb.pick":"Выберите файл или перетащите сюда","fb.filetypes":"JPG, PNG или MP4 — до 25 МБ","fb.send":"Отправить","fb.file":"Выбранный файл:",
+ "form.sending":"Отправляем…","form.ok":"Спасибо! Отправлено.","form.err":"Не удалось отправить. Попробуйте позже или позвоните.","form.invalid":"Пожалуйста, заполните поля правильно.",
+ "loc.open":"Открыть в Яндексе",
  "foot.note":"© 2026 Al Qasr, Термез. Демо-сайт: блюда, цены и фото приблизительные."
 },
 en:{
@@ -81,6 +97,14 @@ en:{
  "res.t1":"Regular table","res.t2":"Family room","res.t3":"VIP room","res.t4":"Banquet / event","res.comment":"Comment","res.send":"Send booking request",
  "res.sending":"Sending…","res.ok":"Thank you! Your request was received, we'll call you shortly.","res.demo":"Demo mode: the request was not sent anywhere. On the live site it goes to the restaurant's Telegram bot.","res.err":"Couldn't send. Please call +998 90 378 72 72","res.invalid":"Please fill in the highlighted fields.",
  "con.title":"Find us","con.addr":"Address","con.addrv":"Termez, Surkhandarya region","con.phone":"Phone","con.hours":"Opening hours","con.hoursv":"Daily, 9:00 – 23:00","con.delivery":"Delivery","con.deliveryv":"Across Termez, order by phone","con.mapt":"Al Qasr, Termez","con.showmap":"Show map","con.route":"Get directions",
+ "nav.videos":"Videos","nav.vacancy":"Jobs","nav.feedback":"Feedback",
+ "lead.title":"Leadership & partners","lead.brands":"Our brands & partners",
+ "vid.title":"Videos","vid.lead":"Restaurant, food and events",
+ "job.title":"Open positions","job.lead":"Join our team","job.ft":"Full-time","job.pt":"Part-time","job.apply":"Apply",
+ "apply.title":"Apply for a job","apply.pos":"Position","apply.name":"Full name","apply.phone":"Phone","apply.age":"Age","apply.send":"Send application","apply.ok":"Thank you! Your application was received, we'll contact you soon.",
+ "fb.title":"Feedback & complaints","fb.lead":"Your feedback matters. Send a suggestion, inquiry or complaint — you can attach a photo or video.","fb.type":"Message type","fb.suggest":"💡 Suggestion","fb.inquiry":"✉️ Inquiry","fb.complaint":"⚠️ Complaint","fb.name":"Name (optional)","fb.phone":"Phone (optional)","fb.msg":"Your message","fb.media":"Attach a photo or video","fb.pick":"Choose a file or drop it here","fb.filetypes":"JPG, PNG or MP4 — up to 25 MB","fb.send":"Send","fb.file":"Selected file:",
+ "form.sending":"Sending…","form.ok":"Thank you! Sent.","form.err":"Couldn't send. Try again later or call us.","form.invalid":"Please fill in the fields correctly.",
+ "loc.open":"Open in Yandex",
  "foot.note":"© 2026 Al Qasr, Termez. Demo site: dishes, prices and photos are approximate."
 }
 };

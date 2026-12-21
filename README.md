@@ -8,12 +8,33 @@ Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
 
 | Qism | Vazifasi |
 |---|---|
-| `public/` | Sayt: menyu, 3 til, bron formasi |
-| `public/admin/` | Admin panel (`/admin`): bronlarni ko'rish, menyu va narxlarni tahrirlash |
+| `public/` | Sayt: menyu, videolar, vakansiyalar, taklif/shikoyat, Yandex xarita, 3 til |
+| `public/admin/` | Admin panel (`/admin`): bronlar, menyu, videolar, vakansiyalar, rahbar/brendlar, murojaatlar |
 | `src/index.js` | Backend (API): menyu, bron, admin |
 | `migrations/` | Baza jadvallari |
 | `seed/seed.sql` | Boshlang'ich menyu (53 taom) |
 | `.dev.vars.example` | Sozlamalar namunasi (Telegram token, chat ID, admin parol) |
+
+## Yangi bo'limlar
+
+Saytga quyidagilar qo'shildi (hammasi admin paneldan boshqariladi):
+
+- **Rahbariyat va hamkorlar** — rahbar rasmi, ismi, lavozimi, qisqa so'zi va brend/hamkor logolari. Admin paneldagi **Rahbar & brendlar** bo'limida o'zgartiriladi. Bo'sh bo'lsa, saytda ko'rinmaydi.
+- **Videolar** — YouTube/Instagram havolasi yoki to'g'ridan-to'g'ri MP4 manzili bilan qo'shiladi, muqova (poster) rasmi bilan.
+- **Vakansiyalar** — bo'sh ish o'rinlari. Nomzod **ism, telefon, yosh** yozib ariza qoldiradi.
+- **Taklif va shikoyatlar** — tur (taklif/murojaat/shikoyat) tanlanadi, rasm yoki video biriktirsa bo'ladi.
+- **Yandex xarita** — Google o'rniga Yandex xaritasi. Embed va havola admin paneldan sozlanadi.
+
+Formalar (bron, ariza, taklif/shikoyat) Telegram guruhiga boradi. Guruhda **Topics** yoqilsa, har bo'lim o'z topic'iga tushadi (`.dev.vars` dagi `TG_TOPIC_*` qarang). Murojaat va arizalar admin paneldagi **Murojaatlar** bo'limida ham ko'rinadi.
+
+### Yashirin superadmin
+
+Ikki darajali kirish bor:
+
+- **Oddiy admin (mijoz)** — `ADMIN_USER` / `ADMIN_PASSWORD` bilan kiradi. Odatiy bo'limlarni boshqaradi.
+- **Superadmin (egasi, yashirin)** — `SUPERADMIN_USER` / `SUPERADMIN_PASSWORD` bilan kiradi. Qo'shimcha **Adminlar** bo'limi ochiladi: u yerda mijoz adminini qo'shish, parolini **masofadan** o'zgartirish yoki o'chirish mumkin.
+
+Mijoz panelida superadmin haqida hech narsa ko'rinmaydi — **Adminlar** bo'limi faqat superadmin kirganda chiqadi. Shu sababli superadmin login-parolni faqat o'zingiz biling va mijozga bermang.
 
 ## Noutbukda ishga tushirish (VS Code)
 

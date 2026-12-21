@@ -18,6 +18,7 @@ function applyLang() {
   $$("[data-ph]").forEach(el => { el.placeholder = t(el.dataset.ph); });
   $$(".langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   renderCats(); renderDishes(); renderGallery(); fillTimes();
+  renderContent();
 }
 
 $$(".langs button").forEach(b => b.addEventListener("click", () => {
@@ -140,7 +141,8 @@ G.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.
 
 // ---------- map ----------
 $("#showmap").addEventListener("click", () => {
-  $("#map").innerHTML = `<iframe src="${esc(CFG.mapEmbed)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe>`;
+  const src = (st.yx && st.yx.embed) || CFG.yandexEmbed || CFG.mapEmbed;
+  $("#map").innerHTML = `<iframe src="${esc(src)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Yandex xarita" allowfullscreen></iframe>`;
 });
 
 // ---------- reservation ----------
@@ -223,6 +225,154 @@ form.addEventListener("submit", async e => {
   } finally { send.disabled = false; }
 });
 form.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
+
+// ---------- telefon formatlagich (ariza/taklif formalari uchun) ----------
+function attachPhone(input) {
+  const P = "+998 ";
+  input.addEventListener("input", () => {
+    const v = input.value, d = phoneDigits(v.trim().startsWith("+998") ? v : "+998" + v);
+    input.value = d.length ? fmtPhone(d) : (input.value.trim() ? P : "");
+    input.setSelectionRange(input.value.length, input.value.length);
+  });
+  input.addEventListener("keydown", e => {
+    if ((e.key === "Backspace" && input.selectionStart <= P.length && input.selectionEnd <= P.length) || (e.key === "Delete" && input.selectionStart < P.length)) e.preventDefault();
+  });
+}
+
+// ---------- content: rahbar, brendlar, videolar, vakansiyalar, Yandex ----------
+function renderContent() {
+  const c = st.content; if (!c) return;
+  renderLeaders(c); renderVideos(c); renderJobs(c); renderYandex(c);
+}
+function renderLeaders(c) {
+  const L = c.leader || {}, brands = c.brands || [];
+  const hasLeader = !!(L.name || L.photo || (L.quote && L.quote[lang]));
+  const sec = $("#leaders");
+  if (!hasLeader && !brands.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  let dir = "";
+  if (hasLeader) {
+    const photo = L.photo
+      ? `<img src="${esc(L.photo)}" alt="${esc(L.name || "")}" loading="lazy">`
+      : `<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>`;
+    dir = `<div class="director"><div class="pic">${photo}</div><div>
+      ${L.name ? `<h3>${esc(L.name)}</h3>` : ""}
+      ${L.role && L.role[lang] ? `<p class="role">${esc(L.role[lang])}</p>` : ""}
+      ${L.quote && L.quote[lang] ? `<blockquote>${esc(L.quote[lang])}</blockquote>` : ""}
+    </div></div>`;
+  }
+  let br = "";
+  if (brands.length) {
+    br = `<div class="brands"><h4>${esc(t("lead.brands"))}</h4><div class="brand-row">` +
+      brands.map(b => {
+        const inner = b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name || "")}" loading="lazy">` : esc(b.name || "");
+        return b.url ? `<a class="logo" href="${esc(b.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="logo">${inner}</div>`;
+      }).join("") + `</div></div>`;
+  }
+  const g = $("#lead-grid");
+  g.innerHTML = dir + br;
+  g.classList.toggle("single", !(dir && br));
+}
+function renderVideos(c) {
+  const vids = c.videos || [], sec = $("#videos");
+  if (!vids.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  $("#vid-grid").innerHTML = vids.map(v => {
+    const title = esc(v.title[lang] || v.title.uz || "");
+    const style = v.poster ? ` style="background-image:url('${esc(v.poster)}')"` : "";
+    return `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener"${style} aria-label="${title}">
+      <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+      <span class="cap">${title}${v.duration ? `<small>${esc(v.duration)}</small>` : ""}</span></a>`;
+  }).join("");
+}
+function renderJobs(c) {
+  const jobs = c.vacancies || [], sec = $("#jobs");
+  if (!jobs.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  $("#job-list").innerHTML = jobs.map(j => {
+    const emp = j.employment === "part" ? t("job.pt") : t("job.ft");
+    return `<article class="job"><div>
+      <h3>${esc(j.title[lang] || j.title.uz)}</h3>
+      <div class="pills"><span>${esc(emp)}</span></div>
+      ${j.desc && j.desc[lang] ? `<p>${esc(j.desc[lang])}</p>` : ""}
+    </div><div class="act">${j.salary ? `<span class="salary">${esc(j.salary)}</span>` : ""}
+      <a class="btn gold" href="#apply" data-id="${j.id}">${esc(t("job.apply"))}</a></div></article>`;
+  }).join("");
+  $("#a-pos").innerHTML = jobs.map(j => `<option value="${j.id}">${esc(j.title[lang] || j.title.uz)}</option>`).join("");
+}
+function renderYandex(c) {
+  const s = (c && c.settings) || {};
+  st.yx = { embed: s.yandex_embed || CFG.yandexEmbed || CFG.mapEmbed, link: s.yandex_link || CFG.yandexLink || "", route: s.route_link || s.yandex_link || CFG.yandexLink || "" };
+  const open = $("#yxopen"); if (open && st.yx.link) open.href = st.yx.link;
+}
+
+// Vakansiya kartasidan "Ariza topshirish" bosilsa, lavozimni tanlaydi
+$("#job-list").addEventListener("click", e => { const b = e.target.closest("[data-id]"); if (b) $("#a-pos").value = b.dataset.id; });
+
+// Kontentni yuklash (backend, bo'lmasa jim o'tadi)
+getJson(CFG.contentEndpoint || "/api/content").then(c => { st.content = c; renderContent(); }).catch(() => {});
+
+// ---------- ariza formasi ----------
+const aform = $("#aform");
+if (aform) {
+  const amsg = $("#amsg"), asend = $("#asend"), aphone = $("#a-phone");
+  attachPhone(aphone);
+  aform.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
+  aform.addEventListener("submit", async e => {
+    e.preventDefault();
+    let ok = true;
+    $$("#aform [required]").forEach(i => { const bad = !i.value.trim() || !i.checkValidity(); i.setAttribute("aria-invalid", bad); if (bad) ok = false; });
+    if (phoneDigits(aphone.value).length !== 9) { aphone.setAttribute("aria-invalid", true); ok = false; }
+    if (!ok) { amsg.className = "msg err"; amsg.textContent = t("form.invalid"); return; }
+    const data = { vacancy_id: $("#a-pos").value || null, position: $("#a-pos").selectedOptions[0]?.textContent || "", name: $("#a-name").value, phone: aphone.value, age: +$("#a-age").value, lang, website: aform.website.value };
+    amsg.className = "msg"; amsg.textContent = t("form.sending"); asend.disabled = true;
+    try {
+      const r = await fetch(CFG.applyEndpoint || "/api/vacancy-apply", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok || !out.ok) throw new Error(r.status);
+      amsg.className = "msg ok"; amsg.textContent = t("apply.ok");
+      aform.reset(); aphone.value = "+998 ";
+    } catch (err) { amsg.className = "msg err"; amsg.textContent = t("form.err"); }
+    finally { asend.disabled = false; }
+  });
+}
+
+// ---------- taklif / shikoyat formasi ----------
+const fform = $("#fform");
+if (fform) {
+  const fmsg = $("#fmsg"), fsend = $("#fsend"), fmedia = $("#f-media");
+  let fbKind = "suggest";
+  $("#fb-seg").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    fbKind = b.dataset.k; $$("#fb-seg button").forEach(x => x.classList.toggle("on", x === b));
+  });
+  $("#f-drop").addEventListener("click", () => fmedia.click());
+  fmedia.addEventListener("change", () => {
+    const f = fmedia.files[0], el = $("#f-fname");
+    if (f) { el.hidden = false; el.textContent = t("fb.file") + " " + f.name; } else el.hidden = true;
+  });
+  attachPhone($("#f-phone"));
+  fform.addEventListener("submit", async e => {
+    e.preventDefault();
+    const message = $("#f-msg").value.trim(), file = fmedia.files[0];
+    if (message.length < 3 && !file) { $("#f-msg").setAttribute("aria-invalid", true); fmsg.className = "msg err"; fmsg.textContent = t("form.invalid"); return; }
+    if (file && file.size > 25_000_000) { fmsg.className = "msg err"; fmsg.textContent = t("fb.filetypes"); return; }
+    const fd = new FormData();
+    fd.set("kind", fbKind); fd.set("name", $("#f-name").value); fd.set("phone", $("#f-phone").value);
+    fd.set("message", message); fd.set("lang", lang); fd.set("website", fform.website.value);
+    if (file) fd.set("media", file);
+    fmsg.className = "msg"; fmsg.textContent = t("form.sending"); fsend.disabled = true;
+    try {
+      const r = await fetch(CFG.feedbackEndpoint || "/api/feedback", { method: "POST", body: fd });
+      const out = await r.json().catch(() => ({}));
+      if (!r.ok || !out.ok) throw new Error(r.status);
+      fmsg.className = "msg ok"; fmsg.textContent = t("form.ok");
+      fform.reset(); $("#f-fname").hidden = true; $$("#fb-seg button").forEach((x, i) => x.classList.toggle("on", i === 0)); fbKind = "suggest";
+    } catch (err) { fmsg.className = "msg err"; fmsg.textContent = t("form.err"); }
+    finally { fsend.disabled = false; }
+  });
+  fform.addEventListener("input", e => e.target.removeAttribute("aria-invalid"));
+}
 
 applyLang();
 }

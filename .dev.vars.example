@@ -1,11 +1,30 @@
 # Bu faylni nusxalab .dev.vars deb nomlang va qiymatlarni yozing.
-# .dev.vars GitHub'ga yuklanmaydi (maxfiy).
+# .dev.vars GitHub'ga yuklanmaydi (maxfiy). Cloudflare'da bular Secret bo'ladi.
 
 # @BotFather bergan token, masalan: 7712345678:AAH...
 TELEGRAM_TOKEN=
 
-# Bron xabarlari keladigan chat yoki guruh ID, masalan: 123456789 yoki -1001234567890
+# Xabarlar keladigan guruh ID, masalan: -1001234567890
 TELEGRAM_CHAT_ID=
 
-# /admin paneliga kirish paroli
+# --- Oddiy admin (MIJOZ) ---
+# /admin paneliga kiradigan login va parol. Bu birinchi marta bazaga yoziladi,
+# keyin superadmin paneldan parolni masofadan o'zgartirsa bo'ladi.
+ADMIN_USER=admin
 ADMIN_PASSWORD=alqasr2026
+
+# --- Yashirin SUPERADMIN (EGASI) ---
+# Faqat siz bilasiz. Mijoz panelida bu ko'rinmaydi. Bu login-parol bilan
+# kirsangiz, "Adminlar" bo'limi va hamma narsa ustidan to'liq nazorat ochiladi.
+SUPERADMIN_USER=egasi
+SUPERADMIN_PASSWORD=
+
+# --- Telegram guruh bo'limlari (topic / message_thread_id) ---
+# Guruhda "Topics" yoqilgan bo'lsa, har bo'lim uchun topic ID sini yozing.
+# Topic ichida biror xabar yozib, uni "Copy Link" qilsangiz, havola oxiridagi
+# raqam (.../123) o'sha topic ID si bo'ladi. Bo'sh qoldirilsa, umumiy guruhga boradi.
+TG_TOPIC_BOOKING=
+TG_TOPIC_SUGGEST=
+TG_TOPIC_INQUIRY=
+TG_TOPIC_COMPLAINT=
+TG_TOPIC_VACANCY=

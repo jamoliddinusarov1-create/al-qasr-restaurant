@@ -23,9 +23,11 @@
     </a>
     <nav class="nav" id="nav">
       <a href="#menu" data-i="nav.menu">Menyu</a>
-      <a href="#about" data-i="nav.about">Biz haqimizda</a>
+      <a href="#videos" data-i="nav.videos">Videolar</a>
       <a href="#banquets" data-i="nav.banquets">Banketlar</a>
+      <a href="#jobs" data-i="nav.vacancy">Vakansiya</a>
       <a href="#reserve" data-i="nav.reserve">Bron</a>
+      <a href="#feedback" data-i="nav.feedback">Taklif</a>
       <a href="#contacts" data-i="nav.contacts">Aloqa</a>
     </nav>
     <div class="langs" role="group" aria-label="Til / Язык / Language">
@@ -53,6 +55,13 @@
       <li><b>9:00–23:00</b><span data-i="facts.hours">har kuni</span></li>
       <li><b>100%</b><span data-i="facts.halal">halol</span></li>
     </ul>
+  </div>
+</section>
+
+<section class="leaders" id="leaders" hidden>
+  <div class="wrap">
+    <div class="head"><h2 data-i="lead.title">Rahbariyat va hamkorlar</h2></div>
+    <div class="lead-grid" id="lead-grid"></div>
   </div>
 </section>
 
@@ -125,6 +134,34 @@
   </div>
 </section>
 
+<section class="videos" id="videos" hidden>
+  <div class="wrap">
+    <div class="head"><h2 data-i="vid.title">Videolar</h2><p class="muted" data-i="vid.lead">Restoran, taomlar va tadbirlar lavhalari</p></div>
+    <div class="vid-grid" id="vid-grid"></div>
+  </div>
+</section>
+
+<section class="jobs" id="jobs" hidden>
+  <div class="wrap">
+    <div class="head"><h2 data-i="job.title">Bo'sh ish o'rinlari</h2><p class="muted" data-i="job.lead">Jamoamizga qo'shiling</p></div>
+    <div class="job-list" id="job-list"></div>
+    <div id="apply" style="margin-top:28px">
+      <h3 class="form-h" data-i="apply.title">Ariza topshirish</h3>
+      <form id="aform" class="card-form" novalidate>
+        <label><span data-i="apply.pos">Lavozim</span><select id="a-pos" name="position"></select></label>
+        <div class="row three">
+          <label><span data-i="apply.name">Ism familiya</span><input id="a-name" name="name" required autocomplete="name"></label>
+          <label><span data-i="apply.phone">Telefon</span><input id="a-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" value="+998 " maxlength="22"></label>
+          <label><span data-i="apply.age">Yosh</span><input id="a-age" name="age" type="number" min="14" max="80" required></label>
+        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <button class="btn gold wide" type="submit" id="asend" data-i="apply.send">Arizani yuborish</button>
+        <p class="msg" id="amsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
 <section class="reserve" id="reserve">
   <div class="wrap res-in">
     <div>
@@ -158,6 +195,44 @@
   </div>
 </section>
 
+<section class="feedback" id="feedback">
+  <div class="wrap">
+    <div class="fb-grid">
+      <div>
+        <h2 data-i="fb.title">Taklif va shikoyatlar</h2>
+        <p class="muted" data-i="fb.lead">Fikringiz biz uchun muhim. Taklif, murojaat yoki shikoyatingizni yozing — rasm yoki video ham biriktirishingiz mumkin.</p>
+      </div>
+      <form id="fform" class="card-form" novalidate>
+        <label><span data-i="fb.type">Murojaat turi</span>
+          <div class="type-seg" id="fb-seg">
+            <button type="button" data-k="suggest" class="on" data-i="fb.suggest">💡 Taklif</button>
+            <button type="button" data-k="inquiry" data-i="fb.inquiry">✉️ Murojaat</button>
+            <button type="button" data-k="complaint" data-i="fb.complaint">⚠️ Shikoyat</button>
+          </div>
+        </label>
+        <div class="row">
+          <label><span data-i="fb.name">Ism (ixtiyoriy)</span><input id="f-name" name="name" autocomplete="name"></label>
+          <label><span data-i="fb.phone">Telefon (ixtiyoriy)</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"></label>
+        </div>
+        <label><span data-i="fb.msg">Xabaringiz</span><textarea id="f-msg" name="message" rows="4"></textarea></label>
+        <div>
+          <span class="lbl" data-i="fb.media">Rasm yoki video biriktirish</span>
+          <button type="button" class="drop" id="f-drop">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span><b data-i="fb.pick">Fayl tanlang yoki shu yerga tashlang</b></span>
+            <small class="hint" data-i="fb.filetypes">JPG, PNG yoki MP4 — 25 MB gacha</small>
+          </button>
+          <input id="f-media" name="media" type="file" accept="image/*,video/mp4" hidden>
+          <p class="hint" id="f-fname" hidden></p>
+        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <button class="btn gold wide" type="submit" id="fsend" data-i="fb.send">Yuborish</button>
+        <p class="msg" id="fmsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
 <section class="contacts" id="contacts">
   <div class="wrap con-in">
     <div>
@@ -176,7 +251,7 @@
         <p data-i="con.mapt">Al Qasr, Termiz</p>
         <div class="cta">
           <button type="button" class="btn line" id="showmap" data-i="con.showmap">Xaritani ko'rsatish</button>
-          <a class="btn gold" href="https://g.co/kgs/bDH4mS" target="_blank" rel="noopener" data-i="con.route">Yo'nalish olish</a>
+          <a class="btn gold" id="yxopen" href="#" target="_blank" rel="noopener" data-i="loc.open">Yandex'da ochish</a>
         </div>
       </div>
     </div>
