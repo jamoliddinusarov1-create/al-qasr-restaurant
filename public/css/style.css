@@ -208,3 +208,68 @@ svg{fill:currentColor}
 
 .form .hint{font-weight:500;font-size:13px;color:var(--mut)}
 .form select#r-time{appearance:auto}
+
+/* ===== Yangi bo'limlar: rahbar, brendlar, video, vakansiya, taklif ===== */
+.form-h{font:700 24px var(--serif);color:var(--gold2);margin:0 0 14px}
+.lbl{display:block;font-size:14px;color:var(--mut);font-weight:600;margin-bottom:6px}
+
+/* Rahbariyat + brendlar */
+.leaders{background:var(--bg2);border-block:1px solid var(--line)}
+.lead-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
+.lead-grid.single{grid-template-columns:1fr}
+@media(max-width:860px){.lead-grid{grid-template-columns:1fr}}
+.director{display:flex;gap:22px;align-items:center}
+.director .pic{width:138px;height:138px;flex:none;border-radius:20px;border:1px solid var(--gold3);background:radial-gradient(circle at 35% 28%,#5a431f,#1b140b);display:grid;place-items:center;color:rgba(242,210,122,.55);overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
+.director .pic svg{width:58px;height:58px}
+.director .pic img{width:100%;height:100%;object-fit:cover}
+.director h3{font:700 25px var(--serif);color:var(--gold2);margin:0 0 4px}
+.director .role{color:var(--mut);font-size:14px;margin:0 0 12px}
+.director blockquote{margin:0;color:#e5d9c0;font-size:15.5px;line-height:1.55;font-style:italic;border-left:2px solid var(--gold3);padding-left:14px}
+.brands h4{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 16px}
+.brand-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media(max-width:520px){.brand-row{grid-template-columns:repeat(2,1fr)}}
+.brand-row .logo{aspect-ratio:3/2;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#201a10,#16110a);color:var(--mut);font:600 14px var(--sans);text-align:center;padding:8px;text-decoration:none;overflow:hidden}
+.brand-row .logo img{max-width:100%;max-height:100%;object-fit:contain}
+
+/* Videolar */
+.vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
+.vid{position:relative;aspect-ratio:16/9;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#16110a center/cover no-repeat;display:block;text-decoration:none;color:inherit}
+.vid::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.78))}
+.vid .play{position:absolute;inset:0;margin:auto;width:66px;height:66px;z-index:2;border-radius:50%;background:rgba(12,10,7,.5);border:2px solid var(--gold2);display:grid;place-items:center;transition:transform .15s}
+.vid:hover .play{transform:scale(1.08)}
+.vid .play svg{width:26px;height:26px;color:var(--gold2);margin-left:3px}
+.vid .cap{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:30px 16px 14px;font-weight:600;color:#fff8e8}
+.vid .cap small{display:block;color:var(--mut);font-weight:500;margin-top:2px}
+
+/* Vakansiyalar */
+.jobs{background:var(--bg2);border-block:1px solid var(--line)}
+.job-list{display:grid;gap:14px;margin-bottom:10px}
+.job{display:grid;grid-template-columns:1fr auto;gap:12px 20px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+@media(max-width:620px){.job{grid-template-columns:1fr}.job .act{align-items:stretch}}
+.job h3{font:700 21px var(--serif);color:var(--ink);margin:0 0 6px}
+.job .pills{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.job .pills span{font:600 12.5px var(--sans);color:var(--gold2);background:#2b2110;border:1px solid var(--gold3);border-radius:999px;padding:4px 11px}
+.job p{margin:0;color:var(--mut);font-size:14.5px;max-width:60ch}
+.job .salary{font:700 17px var(--sans);color:var(--gold2);white-space:nowrap}
+.job .act{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+
+/* Formalar (ariza + taklif) */
+.card-form{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,30px);display:grid;gap:14px}
+.card-form label{display:grid;gap:6px;font-size:14px;color:var(--mut);font-weight:600}
+.card-form input,.card-form select,.card-form textarea{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:16px var(--sans);padding:12px 14px;min-height:48px}
+.card-form input:focus,.card-form select:focus,.card-form textarea:focus{border-color:var(--gold);outline:none}
+.card-form [aria-invalid=true]{border-color:var(--red)}
+.card-form textarea{resize:vertical}
+.card-form .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card-form .row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){.card-form .row,.card-form .row.three{grid-template-columns:1fr}}
+.drop{width:100%;border:1.5px dashed var(--gold3);border-radius:12px;background:rgba(212,168,69,.05);padding:20px;text-align:center;color:var(--mut);font:14px var(--sans);display:grid;gap:8px;place-items:center;cursor:pointer}
+.drop svg{width:30px;height:30px;color:var(--gold);fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.drop b{color:var(--gold2);font-weight:700}
+
+/* Taklif / shikoyat */
+.fb-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(28px,5vw,64px);align-items:start}
+@media(max-width:860px){.fb-grid{grid-template-columns:1fr}}
+.type-seg{display:flex;gap:8px;flex-wrap:wrap}
+.type-seg button{flex:1;min-width:120px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:600 14px var(--sans);min-height:46px;border-radius:10px;cursor:pointer}
+.type-seg button.on{border-color:var(--gold);background:#2b2110;color:var(--gold2)}
