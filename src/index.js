@@ -68,7 +68,9 @@ async function pbkdf2(pw, salt, iter) {
   const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, key, 256);
   return toHex(new Uint8Array(bits));
 }
-async function hashPassword(pw, iter = 120000) {
+// Cloudflare Workers production runtime PBKDF2 ni 100000 iteratsiya bilan cheklaydi
+// (lokal dev'da cheklov yo'q). Shundan oshsa, deploy'da server_error chiqadi.
+async function hashPassword(pw, iter = 100000) {
   const salt = crypto.getRandomValues(new Uint8Array(16));
   return `pbkdf2$${iter}$${toHex(salt)}$${await pbkdf2(pw, salt, iter)}`;
 }
