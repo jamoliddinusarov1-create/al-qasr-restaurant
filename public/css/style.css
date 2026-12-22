@@ -209,27 +209,13 @@ svg{fill:currentColor}
 .form .hint{font-weight:500;font-size:13px;color:var(--mut)}
 .form select#r-time{appearance:auto}
 
-/* ===== Yangi bo'limlar: rahbar, brendlar, video, vakansiya, taklif ===== */
+/* ===== Yangi bo'limlar: brend, video, vakansiya, taklif ===== */
 .form-h{font:700 24px var(--serif);color:var(--gold2);margin:0 0 14px}
 .lbl{display:block;font-size:14px;color:var(--mut);font-weight:600;margin-bottom:6px}
 
-/* Rahbariyat + brendlar */
-.leaders{background:var(--bg2);border-block:1px solid var(--line)}
-.lead-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,64px);align-items:center}
-.lead-grid.single{grid-template-columns:1fr}
-@media(max-width:860px){.lead-grid{grid-template-columns:1fr}}
-.director{display:flex;gap:22px;align-items:center}
-.director .pic{width:138px;height:138px;flex:none;border-radius:20px;border:1px solid var(--gold3);background:radial-gradient(circle at 35% 28%,#5a431f,#1b140b);display:grid;place-items:center;color:rgba(242,210,122,.55);overflow:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.4)}
-.director .pic svg{width:58px;height:58px}
-.director .pic img{width:100%;height:100%;object-fit:cover}
-.director h3{font:700 25px var(--serif);color:var(--gold2);margin:0 0 4px}
-.director .role{color:var(--mut);font-size:14px;margin:0 0 12px}
-.director blockquote{margin:0;color:#e5d9c0;font-size:15.5px;line-height:1.55;font-style:italic;border-left:2px solid var(--gold3);padding-left:14px}
-.brands h4{font:600 13px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 16px}
-.brand-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-@media(max-width:520px){.brand-row{grid-template-columns:repeat(2,1fr)}}
-.brand-row .logo{aspect-ratio:3/2;border:1px solid var(--line);border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#201a10,#16110a);color:var(--mut);font:600 14px var(--sans);text-align:center;padding:8px;text-decoration:none;overflow:hidden}
-.brand-row .logo img{max-width:100%;max-height:100%;object-fit:contain}
+/* Brend rasmi */
+.our-brand{background:radial-gradient(ellipse at 50% 60%,#2b2110,var(--bg2) 65%);border-block:1px solid var(--line);text-align:center}
+.brand-pic{display:block;width:auto;height:auto;max-width:min(100%,640px);max-height:70vh;margin:clamp(22px,3vw,34px) auto 0;border:1px solid var(--gold3);border-radius:var(--r);box-shadow:0 0 0 6px rgba(212,168,67,.07),0 24px 60px rgba(0,0,0,.5)}
 
 /* Videolar */
 .vid-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:18px}
@@ -276,10 +262,8 @@ svg{fill:currentColor}
 
 /* ===== Telefon va planshetga moslash ===== */
 /* Uzun ism, taom nomi yoki fayl nomi qutidan chiqib ketmasin */
-.hero h1,.director h3,.dish h3,.job h3,.brand-row .logo,#f-fname{overflow-wrap:anywhere}
+.hero h1,.dish h3,.job h3,#f-fname{overflow-wrap:anywhere}
 .dish h3{hyphens:auto}
-.brand-row .logo{grid-template-rows:minmax(0,1fr)}
-.brand-row .logo img{width:100%;height:100%}
 .langs button{min-height:40px}
 /* Video: o'ynatish tugmasi sarlavha ustiga tushmasin */
 .vid .play{inset:0 0 56px;width:56px;height:56px}
@@ -293,7 +277,6 @@ svg{fill:currentColor}
 }
 @media(max-width:480px){
   .facts{gap:12px 16px} /* qo'ng'iroq tugmasi raqamlarni yopmasin */
-  .director{flex-direction:column;align-items:flex-start;gap:16px}
 }
 @media(max-width:360px){
   .bar{gap:8px;padding:0 12px}

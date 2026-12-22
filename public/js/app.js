@@ -241,39 +241,10 @@ function attachPhone(input) {
   });
 }
 
-// ---------- content: rahbar, brendlar, videolar, vakansiyalar, Yandex ----------
+// ---------- content: videolar, vakansiyalar, Yandex ----------
 function renderContent() {
   const c = st.content; if (!c) return;
-  renderLeaders(c); renderVideos(c); renderJobs(c); renderYandex(c);
-}
-function renderLeaders(c) {
-  const L = c.leader || {}, brands = c.brands || [];
-  const hasLeader = !!(L.name || L.photo || (L.quote && L.quote[lang]));
-  const sec = $("#leaders");
-  if (!hasLeader && !brands.length) { sec.hidden = true; return; }
-  sec.hidden = false;
-  let dir = "";
-  if (hasLeader) {
-    const photo = L.photo
-      ? `<img src="${esc(L.photo)}" alt="${esc(L.name || "")}" loading="lazy">`
-      : `<svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-5 0-9 2.5-9 6v2h18v-2c0-3.5-4-6-9-6z"/></svg>`;
-    dir = `<div class="director"><div class="pic">${photo}</div><div>
-      ${L.name ? `<h3>${esc(L.name)}</h3>` : ""}
-      ${L.role && L.role[lang] ? `<p class="role">${esc(L.role[lang])}</p>` : ""}
-      ${L.quote && L.quote[lang] ? `<blockquote>${esc(L.quote[lang])}</blockquote>` : ""}
-    </div></div>`;
-  }
-  let br = "";
-  if (brands.length) {
-    br = `<div class="brands"><h4>${esc(t("lead.brands"))}</h4><div class="brand-row">` +
-      brands.map(b => {
-        const inner = b.logo ? `<img src="${esc(b.logo)}" alt="${esc(b.name || "")}" loading="lazy">` : esc(b.name || "");
-        return b.url ? `<a class="logo" href="${esc(b.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="logo">${inner}</div>`;
-      }).join("") + `</div></div>`;
-  }
-  const g = $("#lead-grid");
-  g.innerHTML = dir + br;
-  g.classList.toggle("single", !(dir && br));
+  renderVideos(c); renderJobs(c); renderYandex(c);
 }
 function renderVideos(c) {
   const vids = c.videos || [], sec = $("#videos");

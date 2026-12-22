@@ -9,7 +9,7 @@ Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
 | Qism | Vazifasi |
 |---|---|
 | `public/` | Sayt: menyu, videolar, vakansiyalar, taklif/shikoyat, Yandex xarita, 3 til |
-| `public/admin/` | Admin panel (`/admin`): bronlar, menyu, videolar, vakansiyalar, rahbar/brendlar, murojaatlar |
+| `public/admin/` | Admin panel (`/admin`): bronlar, menyu, videolar, vakansiyalar, Yandex xarita, murojaatlar |
 | `src/index.js` | Backend (API): menyu, bron, admin |
 | `migrations/` | Baza jadvallari |
 | `seed/seed.sql` | Boshlang'ich menyu (53 taom) |
@@ -17,9 +17,9 @@ Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
 
 ## Yangi bo'limlar
 
-Saytga quyidagilar qo'shildi (hammasi admin paneldan boshqariladi):
+Saytga quyidagilar qo'shildi (brend rasmidan tashqari hammasi admin paneldan boshqariladi):
 
-- **Rahbariyat va hamkorlar** — rahbar rasmi, ismi, lavozimi, qisqa so'zi va brend/hamkor logolari. Admin paneldagi **Rahbar & brendlar** bo'limida o'zgartiriladi. Bo'sh bo'lsa, saytda ko'rinmaydi.
+- **Bizning brendimiz** — bitta brend rasmi: `public/img/brand.jpg`. Almashtirish uchun shu faylni yangisiga almashtiring.
 - **Videolar** — YouTube/Instagram havolasi yoki to'g'ridan-to'g'ri MP4 manzili bilan qo'shiladi, muqova (poster) rasmi bilan.
 - **Vakansiyalar** — bo'sh ish o'rinlari. Nomzod **ism, telefon, yosh** yozib ariza qoldiradi.
 - **Taklif va shikoyatlar** — tur (taklif/murojaat/shikoyat) tanlanadi, rasm yoki video biriktirsa bo'ladi.
