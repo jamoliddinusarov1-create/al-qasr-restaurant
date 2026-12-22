@@ -27,6 +27,4 @@ SUPERADMIN_PASSWORD=
 # raqam (.../123) o'sha topic ID si bo'ladi. Bo'sh qoldirilsa, umumiy guruhga boradi.
 TG_TOPIC_BOOKING=
 TG_TOPIC_SUGGEST=
-TG_TOPIC_INQUIRY=
 TG_TOPIC_COMPLAINT=
-TG_TOPIC_VACANCY=

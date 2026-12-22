@@ -9,12 +9,14 @@ const TYPES = { table: "Oddiy stol", family: "Oilaviy xona", vip: "VIP xona", ba
 const STATUSES = ["new", "confirmed", "cancelled", "done"];
 const TAGS = ["veg", "spicy", "signature"];
 const ALLERGENS = ["gluten", "dairy", "egg", "nuts", "fish"];
-// Murojaat turlari + Telegram topic (message_thread_id) uchun env kaliti
+// Xabar turlari + Telegram topic (message_thread_id) uchun env kaliti.
+// "inquiry" saytdan olib tashlangan, faqat bazadagi eski yozuvlar uchun turibdi.
 const FB_KINDS = {
   suggest:   { label: "💡 Taklif",   topic: "TG_TOPIC_SUGGEST" },
   inquiry:   { label: "✉️ Murojaat", topic: "TG_TOPIC_INQUIRY" },
   complaint: { label: "⚠️ Shikoyat", topic: "TG_TOPIC_COMPLAINT" },
 };
+const FB_OPEN = ["suggest", "complaint"]; // saytdan qabul qilinadigan turlar
 const SESSION_TTL = 30 * 86400 * 1000; // 30 kun
 
 const MIN = 60_000, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -243,6 +245,8 @@ async function sendTelegramMedia(env, file, caption, { topic, asDocument = false
 }
 
 // Baza qatoridan Telegram xabari. Birinchi yuborish ham, qayta yuborish ham shu yerdan o'tadi.
+// DIQQAT: applications (vakansiya arizalari) bu yerga QO'SHILMASIN. Nomzodning shaxsiy
+// ma'lumotlarini guruh a'zolari ko'rmasligi shart, ariza faqat admin panelda ko'rinadi.
 const FORMS = {
   reservations: {
     topic: () => "TG_TOPIC_BOOKING",
@@ -264,17 +268,6 @@ const FORMS = {
       r.name ? `👤 ${htmlEsc(r.name)}` : "",
       r.phone ? `📞 ${htmlEsc(r.phone)}` : "",
       r.message ? `💬 ${htmlEsc(r.message)}` : "",
-      `🌐 ${r.lang.toUpperCase()}`,
-    ],
-  },
-  applications: {
-    topic: () => "TG_TOPIC_VACANCY",
-    text: r => [
-      `🧑‍🍳 <b>Yangi ariza${r.id ? " #" + r.id : ""} — Al Qasr</b>`,
-      r.position ? `📌 Lavozim: ${htmlEsc(r.position)}` : "",
-      `👤 ${htmlEsc(r.name)}`,
-      `📞 ${htmlEsc(r.phone)}`,
-      `🎂 Yosh: ${r.age}`,
       `🌐 ${r.lang.toUpperCase()}`,
     ],
   },
@@ -361,7 +354,7 @@ async function reserve(req, env, ctx) {
   return saveForm(env, ctx, "reservations", r.phone, r, { db: await hasDb(env) });
 }
 
-// ---------- feedback (taklif / murojaat / shikoyat) ----------
+// ---------- feedback (taklif / shikoyat) ----------
 async function feedback(req, env, ctx) {
   const blocked = await formGuard(req, env, "feedback");
   if (blocked) return blocked;
@@ -378,7 +371,7 @@ async function feedback(req, env, ctx) {
     try { d = await req.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   }
   if (d.website) return json({ ok: true }); // honeypot
-  const kind = FB_KINDS[d.kind] ? d.kind : "suggest";
+  const kind = FB_OPEN.includes(d.kind) ? d.kind : "suggest";
   const name = str(d.name, 80), message = str(d.message, 1500), lang = LANGS.includes(d.lang) ? d.lang : "uz";
   const phone = d.phone ? (normPhone(d.phone) || str(d.phone, 30)) : "";
   if (message.length < 3 && !file) return json({ ok: false, error: "invalid", fields: ["message"] }, 400);
@@ -391,7 +384,7 @@ async function feedback(req, env, ctx) {
 }
 
 // ---------- vakansiya ariza (ism, telefon, yosh) ----------
-async function vacancyApply(req, env, ctx) {
+async function vacancyApply(req, env) {
   const blocked = await formGuard(req, env, "apply");
   if (blocked) return blocked;
   let d;
@@ -407,14 +400,22 @@ async function vacancyApply(req, env, ctx) {
   if (age < 14 || age > 80) errors.push("age");
   if (errors.length) return json({ ok: false, error: "invalid", fields: errors }, 400);
 
+  // Ariza faqat bazaga yoziladi, Telegramga hech qachon yuborilmaydi
+  if (!(await hasSections(env))) return json({ ok: false, error: "db_not_ready" }, 503);
   let position = str(d.position, 120);
-  const db = await hasSections(env);
-  if (db && vacancyId) {
+  if (vacancyId) {
     const v = await env.DB.prepare("SELECT title_uz FROM vacancies WHERE id = ?").bind(vacancyId).first();
     if (v) position = v.title_uz;
   }
   const row = { vacancy_id: vacancyId, position, name, phone, age, lang };
-  return saveForm(env, ctx, "applications", `${phone}:${vacancyId || ""}`, row, { db });
+  const key = `dup:applications:${phone}:${vacancyId || ""}`;
+  if (!(await claim(env, key, DUP_WINDOW))) return duplicate();
+  try {
+    return json({ ok: true, id: await insertRow(env, "applications", row) });
+  } catch (e) {
+    await release(env, key);
+    throw e;
+  }
 }
 
 // ---------- auth ----------
@@ -662,8 +663,8 @@ async function admin(req, env, path) {
   if (path.match(/^\/api\/admin\/(content|videos|vacancies|brands|settings|feedback|applications|admins)/) && !sections)
     return json({ ok: false, error: "db_not_ready", hint: "wrangler d1 migrations apply" }, 503);
 
-  // ---- Telegramga qayta yuborish ----
-  if ((match = path.match(/^\/api\/admin\/(reservations|feedback|applications)\/(\d+)\/resend$/)) && m === "POST") {
+  // ---- Telegramga qayta yuborish (vakansiya arizalari bundan mustasno) ----
+  if ((match = path.match(/^\/api\/admin\/(reservations|feedback)\/(\d+)\/resend$/)) && m === "POST") {
     const row = await env.DB.prepare(`SELECT * FROM ${match[1]} WHERE id = ?`).bind(+match[2]).first();
     if (!row) return json({ ok: false, error: "not_found" }, 404);
     if (row.tg_sent) return json({ ok: false, error: "already_sent" }, 409);
@@ -801,7 +802,7 @@ export default {
       if (path === "/api/content" && req.method === "GET") return json(await getContent(env), 200, { "Cache-Control": "public, max-age=30" });
       if (path === "/api/reserve" && req.method === "POST") return await reserve(req, env, ctx);
       if (path === "/api/feedback" && req.method === "POST") return await feedback(req, env, ctx);
-      if (path === "/api/vacancy-apply" && req.method === "POST") return await vacancyApply(req, env, ctx);
+      if (path === "/api/vacancy-apply" && req.method === "POST") return await vacancyApply(req, env);
       if (path === "/api/admin/login" && req.method === "POST") return await login(req, env);
       if ((match = path.match(/^\/api\/img\/(\d+)$/)) && req.method === "GET") {
         if (!(await hasDb(env))) return new Response("Not found", { status: 404 });

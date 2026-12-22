@@ -229,7 +229,7 @@ main{padding-bottom:80px!important}
 
   <section id="tab-jobs" hidden>
     <div class="row"><h2 style="margin-right:auto">Vakansiyalar</h2><button class="btn gold sm" type="button" id="jadd">+ Yangi vakansiya</button></div>
-    <p class="muted">Nomzodlar saytda ariza (ism, telefon, yosh) qoldiradi — ariza Telegramga va "Murojaatlar" bo'limiga keladi.</p>
+    <p class="muted">Nomzodlar saytda ariza (ism, telefon, yosh) qoldiradi — ariza faqat shu paneldagi "Murojaatlar" bo'limida ko'rinadi, Telegramga yuborilmaydi.</p>
     <div class="cards" id="jlist"></div>
   </section>
 
@@ -245,9 +245,10 @@ main{padding-bottom:80px!important}
 
   <section id="tab-inbox" hidden>
     <div class="row"><h2 style="margin-right:auto">Murojaatlar</h2><button class="btn sm" type="button" id="ireload">Yangilash</button></div>
-    <h2 style="font-size:20px;margin:6px 0 8px">Taklif / murojaat / shikoyatlar</h2>
+    <h2 style="font-size:20px;margin:6px 0 8px">Taklif va shikoyatlar</h2>
     <div class="cards" id="fblist"></div>
     <h2 style="font-size:20px;margin:26px 0 8px">Vakansiya arizalari</h2>
+    <p class="muted">Shaxsiy ma'lumotlar: arizalar faqat shu yerda ko'rinadi, Telegramga yuborilmaydi.</p>
     <div class="cards" id="applist"></div>
   </section>
 
@@ -777,14 +778,14 @@ async function loadInbox() {
       <article class="res"><div>
         <b>${esc(x.name)}</b> · <a href="tel:${esc(x.phone)}" style="color:var(--gold2)">${esc(x.phone)}</a>
         <div class="meta">📌 ${esc(x.position || "—")} · 🎂 ${x.age} yosh</div>
-        <div class="meta" style="font-size:14px">#${x.id} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · Telegram ✓" : " · Telegram: yuborilmagan"}</div>
-      </div><div class="act">${resendBtn("applications", x)}<button class="btn sm red" data-adel="${x.id}">O'chirish</button></div></article>`).join("")
+        <div class="meta" style="font-size:14px">#${x.id} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · ilgari Telegramga yuborilgan" : ""}</div>
+      </div><div class="act"><button class="btn sm red" data-adel="${x.id}">O'chirish</button></div></article>`).join("")
       : `<p class="muted">Hali ariza yo'q.</p>`;
   } catch (e) { $("#fblist").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 $("#ireload").addEventListener("click", loadInbox);
 $("#fblist").addEventListener("click", async e => { const rs = e.target.closest("[data-resend]"); if (rs) return resend(rs, loadInbox); const d = e.target.closest("[data-fdel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/feedback/" + d.dataset.fdel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
-$("#applist").addEventListener("click", async e => { const rs = e.target.closest("[data-resend]"); if (rs) return resend(rs, loadInbox); const d = e.target.closest("[data-adel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/applications/" + d.dataset.adel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
+$("#applist").addEventListener("click", async e => { const d = e.target.closest("[data-adel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/applications/" + d.dataset.adel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
 
 // -------- Adminlar (faqat super) --------
 let admins = [];

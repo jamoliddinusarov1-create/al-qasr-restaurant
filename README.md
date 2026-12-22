@@ -21,11 +21,11 @@ Saytga quyidagilar qo'shildi (brend rasmidan tashqari hammasi admin paneldan bos
 
 - **Bizning brendimiz** — bitta brend rasmi: `public/img/brand.jpg`. Almashtirish uchun shu faylni yangisiga almashtiring.
 - **Videolar** — YouTube yoki Instagram havolasi bilan qo'shiladi. YouTube muqovasi avtomatik olinadi.
-- **Vakansiyalar** — bo'sh ish o'rinlari. Nomzod **ism, telefon, yosh** yozib ariza qoldiradi.
-- **Taklif va shikoyatlar** — tur (taklif/murojaat/shikoyat) tanlanadi, rasm yoki video biriktirsa bo'ladi.
+- **Vakansiyalar** — bo'sh ish o'rinlari. Nomzod **ism, telefon, yosh** yozib ariza qoldiradi. Ariza Telegramga yuborilmaydi, faqat admin panelda ko'rinadi.
+- **Taklif va shikoyatlar** — tur (taklif/shikoyat) tanlanadi, rasm yoki video biriktirsa bo'ladi.
 - **Yandex xarita** — Google o'rniga Yandex xaritasi. Embed va havola admin paneldan sozlanadi.
 
-Formalar (bron, ariza, taklif/shikoyat) Telegram guruhiga boradi. Guruhda **Topics** yoqilsa, har bo'lim o'z topic'iga tushadi (`.dev.vars` dagi `TG_TOPIC_*` qarang). Murojaat va arizalar admin paneldagi **Murojaatlar** bo'limida ham ko'rinadi.
+Bron va taklif/shikoyat Telegram guruhiga boradi, vakansiya arizasi esa bormaydi (nomzodning shaxsiy ma'lumotlari). Guruhda **Topics** yoqilsa, har bo'lim o'z topic'iga tushadi (`.dev.vars` dagi `TG_TOPIC_*` qarang). Taklif, shikoyat va arizalar admin paneldagi **Murojaatlar** bo'limida ham ko'rinadi.
 
 ### Yashirin superadmin
 
@@ -104,7 +104,7 @@ Admin panelda taomni ochib, **"Rasm yuklash"** tugmasini bosing va rasmni tanlan
 
 - **Login:** bitta IP'dan 5 ta xato urinishdan keyin 15 daqiqa, takrorlansa 1 soat, keyin 24 soat bloklanadi. Blokni qo'lda ochish: `npx wrangler d1 execute alqasr-db --remote --command "DELETE FROM rate_limits WHERE key LIKE 'login:%' OR key LIKE 'lock:%'"`
 - **Formalar:** har bir forma uchun bitta IP'dan 10 daqiqada 10 ta, kuniga 60 ta so'rov. Bir xil telefon + forma 60 soniya ichida takrorlansa, bloklanadi.
-- **Telegram:** xabar fonda yuboriladi. Yetib bormagan yozuv yonida admin panelda **"Telegramga yuborish"** tugmasi chiqadi. Biriktirilgan fayl bazada saqlanmaydi, qayta yuborishda faqat matn ketadi.
+- **Telegram:** bron va taklif/shikoyat xabari fonda yuboriladi, vakansiya arizasi yuborilmaydi. Yetib bormagan yozuv yonida admin panelda **"Telegramga yuborish"** tugmasi chiqadi. Biriktirilgan fayl bazada saqlanmaydi, qayta yuborishda faqat matn ketadi.
 - Admin paroli almashtirilsa yoki admin o'chirilsa, uning ochiq sessiyalari darhol yopiladi.
 
 ## Foydali buyruqlar

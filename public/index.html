@@ -25,9 +25,9 @@
       <a href="#menu" data-i="nav.menu">Menyu</a>
       <a href="#videos" data-i="nav.videos">Videolar</a>
       <a href="#banquets" data-i="nav.banquets">Banketlar</a>
-      <a href="#jobs" data-i="nav.vacancy">Vakansiya</a>
       <a href="#reserve" data-i="nav.reserve">Bron</a>
       <a href="#feedback" data-i="nav.feedback">Taklif</a>
+      <a href="#jobs" data-i="nav.vacancy">Vakansiya</a>
       <a href="#contacts" data-i="nav.contacts">Aloqa</a>
     </nav>
     <div class="langs" role="group" aria-label="Til / Язык / Language">
@@ -141,27 +141,6 @@
   </div>
 </section>
 
-<section class="jobs" id="jobs" hidden>
-  <div class="wrap">
-    <div class="head"><h2 data-i="job.title">Bo'sh ish o'rinlari</h2><p class="muted" data-i="job.lead">Jamoamizga qo'shiling</p></div>
-    <div class="job-list" id="job-list"></div>
-    <div id="apply" style="margin-top:28px">
-      <h3 class="form-h" data-i="apply.title">Ariza topshirish</h3>
-      <form id="aform" class="card-form" novalidate>
-        <label><span data-i="apply.pos">Lavozim</span><select id="a-pos" name="position"></select></label>
-        <div class="row three">
-          <label><span data-i="apply.name">Ism familiya</span><input id="a-name" name="name" required autocomplete="name"></label>
-          <label><span data-i="apply.phone">Telefon</span><input id="a-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" value="+998 " maxlength="22"></label>
-          <label><span data-i="apply.age">Yosh</span><input id="a-age" name="age" type="number" min="14" max="80" required></label>
-        </div>
-        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
-        <button class="btn gold wide" type="submit" id="asend" data-i="apply.send">Arizani yuborish</button>
-        <p class="msg" id="amsg" role="status"></p>
-      </form>
-    </div>
-  </div>
-</section>
-
 <section class="reserve" id="reserve">
   <div class="wrap res-in">
     <div>
@@ -200,13 +179,12 @@
     <div class="fb-grid">
       <div>
         <h2 data-i="fb.title">Taklif va shikoyatlar</h2>
-        <p class="muted" data-i="fb.lead">Fikringiz biz uchun muhim. Taklif, murojaat yoki shikoyatingizni yozing — rasm yoki video ham biriktirishingiz mumkin.</p>
+        <p class="muted" data-i="fb.lead">Fikringiz biz uchun muhim. Taklif yoki shikoyatingizni yozing — rasm yoki video ham biriktirishingiz mumkin.</p>
       </div>
       <form id="fform" class="card-form" novalidate>
-        <div role="group" aria-labelledby="fb-type-l"><span class="lbl" id="fb-type-l" data-i="fb.type">Murojaat turi</span>
+        <div role="group" aria-labelledby="fb-type-l"><span class="lbl" id="fb-type-l" data-i="fb.type">Xabar turi</span>
           <div class="type-seg" id="fb-seg">
             <button type="button" data-k="suggest" class="on" data-i="fb.suggest">💡 Taklif</button>
-            <button type="button" data-k="inquiry" data-i="fb.inquiry">✉️ Murojaat</button>
             <button type="button" data-k="complaint" data-i="fb.complaint">⚠️ Shikoyat</button>
           </div>
         </div>
@@ -228,6 +206,27 @@
         <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
         <button class="btn gold wide" type="submit" id="fsend" data-i="fb.send">Yuborish</button>
         <p class="msg" id="fmsg" role="status"></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="jobs" id="jobs" hidden>
+  <div class="wrap">
+    <div class="head"><h2 data-i="job.title">Bo'sh ish o'rinlari</h2><p class="muted" data-i="job.lead">Jamoamizga qo'shiling</p></div>
+    <div class="job-list" id="job-list"></div>
+    <div id="apply" style="margin-top:28px">
+      <h3 class="form-h" data-i="apply.title">Ariza topshirish</h3>
+      <form id="aform" class="card-form" novalidate>
+        <label><span data-i="apply.pos">Lavozim</span><select id="a-pos" name="position"></select></label>
+        <div class="row three">
+          <label><span data-i="apply.name">Ism familiya</span><input id="a-name" name="name" required autocomplete="name"></label>
+          <label><span data-i="apply.phone">Telefon</span><input id="a-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" value="+998 " maxlength="22"></label>
+          <label><span data-i="apply.age">Yosh</span><input id="a-age" name="age" type="number" min="14" max="80" required></label>
+        </div>
+        <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+        <button class="btn gold wide" type="submit" id="asend" data-i="apply.send">Arizani yuborish</button>
+        <p class="msg" id="amsg" role="status"></p>
       </form>
     </div>
   </div>
