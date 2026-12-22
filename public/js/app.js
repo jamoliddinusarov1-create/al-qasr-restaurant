@@ -252,7 +252,10 @@ function renderVideos(c) {
   sec.hidden = false;
   $("#vid-grid").innerHTML = vids.map(v => {
     const title = esc(v.title[lang] || v.title.uz || "");
-    const style = v.poster ? ` style="background-image:url('${esc(v.poster)}')"` : "";
+    // Muqova alohida yuklanmaydi: YouTube videosining rasmi o'zidan olinadi
+    const yt = (v.url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/) || [])[1];
+    const img = v.poster || (yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "");
+    const style = img ? ` style="background-image:url('${esc(img)}')"` : "";
     return `<a class="vid" href="${esc(v.url)}" target="_blank" rel="noopener"${style} aria-label="${title}">
       <span class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
       <span class="cap">${title}${v.duration ? `<small>${esc(v.duration)}</small>` : ""}</span></a>`;

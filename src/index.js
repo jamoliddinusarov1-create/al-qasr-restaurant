@@ -522,10 +522,11 @@ function dishFields(d) {
   };
 }
 function videoFields(d) {
+  const url = str(d.url, 500);
   return {
     ...i18nFields(d, ["title"], 140),
-    kind: d.kind === "file" ? "file" : "link",
-    url: str(d.url, 500), poster: str(d.poster, 300), duration: str(d.duration, 12),
+    kind: /\.(mp4|webm|mov)([?#]|$)/i.test(url) ? "file" : "link",
+    url: /^https?:\/\//i.test(url) ? url : "", duration: str(d.duration, 12),
     available: d.available === false ? 0 : 1, sort: parseInt(d.sort, 10) || 0,
   };
 }

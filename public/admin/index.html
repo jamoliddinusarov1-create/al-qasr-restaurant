@@ -223,7 +223,7 @@ main{padding-bottom:80px!important}
 
   <section id="tab-videos" hidden>
     <div class="row"><h2 style="margin-right:auto">Videolar</h2><button class="btn gold sm" type="button" id="vadd">+ Yangi video</button></div>
-    <p class="muted">Videoni YouTube yoki Instagram havolasi, yoki to'g'ridan-to'g'ri MP4 manzili bilan qo'shing. Muqova (poster) rasmini ham yuklasa bo'ladi. "Bor" olib tashlansa, saytda ko'rinmaydi.</p>
+    <p class="muted">Videoni YouTube yoki Instagram havolasi bilan qo'shing. "Bor" olib tashlansa, saytda ko'rinmaydi.</p>
     <div class="cards" id="vlist"></div>
   </section>
 
@@ -332,19 +332,10 @@ main{padding-bottom:80px!important}
     <label>Sarlavha (RU)<input id="v-title-ru"></label>
     <label>Sarlavha (EN)<input id="v-title-en"></label>
   </div>
-  <label>Turi<select id="v-kind"><option value="link">Havola (YouTube / Instagram)</option><option value="file">To'g'ridan-to'g'ri video fayl (MP4) manzili</option></select></label>
-  <label>Havola / manzil<input id="v-url" required placeholder="https://youtu.be/..."></label>
+  <label>Video havolasi<input id="v-url" type="url" inputmode="url" required placeholder="https://youtu.be/..."><small class="hint">Videoni YouTube yoki Instagram'ga yuklang, "Ulashish" tugmasidan havolani nusxalab, shu yerga qo'ying. Video ko'pi bilan 60 soniya bo'lsin.</small></label>
   <div class="g2">
-    <div style="display:grid;gap:4px"><span style="font-size:13px;color:var(--mut);font-weight:600">Muqova (poster)</span>
-      <div class="imgbox"><img id="v-prev" alt="" hidden><span id="v-noimg" class="hint">Rasm yo'q</span></div>
-      <div class="catrow"><button class="btn sm" type="button" id="v-pick">Rasm yuklash</button><button class="btn sm red" type="button" id="v-imgdel">Olib tashlash</button></div>
-      <input id="v-file" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="v-poster" type="hidden"><small class="hint" id="v-imghint"></small>
-    </div>
-    <div style="display:grid;gap:12px;align-content:start">
-      <label>Davomiyligi<input id="v-duration" placeholder="0:45"></label>
-      <label>O'rni<input id="v-sort" type="number" min="0"></label>
-      <label class="sw" style="margin-top:4px"><input type="checkbox" id="v-available" checked> Bor (saytda ko'rinadi)</label>
-    </div>
+    <label>O'rni<input id="v-sort" type="number" min="0"><small class="hint">Kichik raqam oldinroq chiqadi</small></label>
+    <label class="sw"><input type="checkbox" id="v-available" checked> Bor (saytda ko'rinadi)</label>
   </div>
   <p class="err" id="verr"></p>
   <div class="row" style="justify-content:flex-end;margin:0"><button class="btn" type="button" id="vcancel">Bekor</button><button class="btn gold" type="submit">Saqlash</button></div>
@@ -684,22 +675,6 @@ $("#dform").addEventListener("submit", async e => {
 let content = null;
 async function reloadContent() { content = await api("/api/admin/content"); return content; }
 
-// Umumiy rasm yuklagich (D1 ga saqlaydi, /api/img/<id> qaytaradi)
-function imgPicker(ids) {
-  const g = i => $("#" + i);
-  const hidden = g(ids.hidden), prev = g(ids.prev), noimg = g(ids.noimg), del = ids.del && g(ids.del), pick = g(ids.pick), file = g(ids.file), hint = ids.hint && g(ids.hint);
-  const set = url => { hidden.value = url || ""; const src = url ? (/^(https?:)?\//.test(url) ? url : "/" + url) : ""; prev.hidden = !src; noimg.hidden = !!src; if (del) del.hidden = !src; if (src) prev.src = src; else prev.removeAttribute("src"); };
-  pick.addEventListener("click", () => file.click());
-  if (del) del.addEventListener("click", () => set(""));
-  file.addEventListener("change", async () => {
-    const f = file.files[0]; file.value = ""; if (!f) return; if (hint) hint.textContent = "Yuklanmoqda…";
-    try { const blob = await shrink(f); const r = await fetch("/api/admin/images", { method: "POST", headers: { "Content-Type": "image/jpeg", Authorization: "Bearer " + pass }, body: blob }); const d = await r.json().catch(() => ({})); if (!r.ok || !d.ok) throw new Error(d.error || r.status); set(d.url); if (hint) hint.textContent = "Rasm yuklandi. Saqlashni unutmang."; }
-    catch (e) { if (hint) hint.textContent = "Yuklab bo'lmadi"; }
-  });
-  return { set };
-}
-const vimg = imgPicker({ hidden: "v-poster", prev: "v-prev", noimg: "v-noimg", del: "v-imgdel", pick: "v-pick", file: "v-file", hint: "v-imghint" });
-
 const confirmDel = (b, attr) => { if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "O'chirilsinmi?"; return false; } return true; };
 const fmtWhen = s => { try { const d = new Date(s.replace(" ", "T") + "Z"); d.setUTCHours(d.getUTCHours() + 5); return `${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`; } catch (e) { return esc(s || ""); } };
 
@@ -715,12 +690,12 @@ function renderVideos() {
     : `<p class="muted">Hali video yo'q. "+ Yangi video" tugmasini bosing.</p>`;
 }
 const V = k => $("#v-" + k);
-let vEdit = null;
+let vEdit = null, vOld = null;
 function openV(v) {
-  vEdit = v ? v.id : null; $("#vtitle").textContent = v ? "Videoni tahrirlash" : "Yangi video"; $("#verr").textContent = ""; $("#v-imghint").textContent = "";
+  vOld = v; vEdit = v ? v.id : null; $("#vtitle").textContent = v ? "Videoni tahrirlash" : "Yangi video"; $("#verr").textContent = "";
   V("title-uz").value = v ? v.title.uz : ""; V("title-ru").value = v ? v.title.ru : ""; V("title-en").value = v ? v.title.en : "";
-  V("kind").value = v ? v.kind : "link"; V("url").value = v ? v.url : ""; V("duration").value = v ? v.duration : ""; V("sort").value = v ? v.sort : (content.videos.length);
-  V("available").checked = v ? v.available : true; vimg.set(v ? v.poster : "");
+  V("url").value = v ? v.url : ""; V("sort").value = v ? v.sort : (content.videos.length);
+  V("available").checked = v ? v.available : true;
   $("#vdlg").showModal();
 }
 $("#vadd").addEventListener("click", () => openV(null));
@@ -732,9 +707,10 @@ $("#vlist").addEventListener("click", async e => {
 });
 $("#vform").addEventListener("submit", async e => {
   e.preventDefault();
-  const body = { title: { uz: V("title-uz").value, ru: V("title-ru").value, en: V("title-en").value }, kind: V("kind").value, url: V("url").value, poster: V("poster").value, duration: V("duration").value, sort: +V("sort").value, available: V("available").checked };
+  const url = V("url").value.trim();
+  const body = { title: { uz: V("title-uz").value, ru: V("title-ru").value, en: V("title-en").value }, url, duration: vOld && vOld.url === url ? vOld.duration : "", sort: +V("sort").value, available: V("available").checked };
   try { await api(vEdit ? "/api/admin/videos/" + vEdit : "/api/admin/videos", { method: vEdit ? "PUT" : "POST", body: JSON.stringify(body) }); $("#vdlg").close(); toast("Saqlandi"); loadVideos(); }
-  catch (er) { $("#verr").textContent = er.message === "invalid" ? "Sarlavha (UZ) va havola shart" : er.message; }
+  catch (er) { $("#verr").textContent = er.message === "invalid" ? "Sarlavha (UZ) va https:// bilan boshlangan havola shart" : er.message; }
 });
 
 // -------- Vakansiyalar --------

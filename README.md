@@ -20,7 +20,7 @@ Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
 Saytga quyidagilar qo'shildi (brend rasmidan tashqari hammasi admin paneldan boshqariladi):
 
 - **Bizning brendimiz** — bitta brend rasmi: `public/img/brand.jpg`. Almashtirish uchun shu faylni yangisiga almashtiring.
-- **Videolar** — YouTube/Instagram havolasi yoki to'g'ridan-to'g'ri MP4 manzili bilan qo'shiladi, muqova (poster) rasmi bilan.
+- **Videolar** — YouTube yoki Instagram havolasi bilan qo'shiladi. YouTube muqovasi avtomatik olinadi.
 - **Vakansiyalar** — bo'sh ish o'rinlari. Nomzod **ism, telefon, yosh** yozib ariza qoldiradi.
 - **Taklif va shikoyatlar** — tur (taklif/murojaat/shikoyat) tanlanadi, rasm yoki video biriktirsa bo'ladi.
 - **Yandex xarita** — Google o'rniga Yandex xaritasi. Embed va havola admin paneldan sozlanadi.
