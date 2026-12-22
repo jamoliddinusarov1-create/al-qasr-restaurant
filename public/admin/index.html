@@ -141,7 +141,6 @@ dialog form{gap:16px;padding:24px}
 /* --- Telefon va planshetga moslash --- */
 main>section:not(#tab-res){padding-top:28px}
 main{padding-bottom:80px!important}
-#siteform{display:grid;gap:16px}
 .res,.mt td,.toast{overflow-wrap:anywhere}
 .tabs button{flex:none;white-space:nowrap}
 @media(max-width:1000px){
@@ -181,7 +180,6 @@ main{padding-bottom:80px!important}
     <button type="button" data-tab="menu" aria-selected="false">Menyu</button>
     <button type="button" data-tab="videos" aria-selected="false">Videolar</button>
     <button type="button" data-tab="jobs" aria-selected="false">Vakansiyalar</button>
-    <button type="button" data-tab="site" aria-selected="false">Yandex xarita</button>
     <button type="button" data-tab="inbox" aria-selected="false">Murojaatlar</button>
     <button type="button" data-tab="admins" aria-selected="false" id="tabbtn-admins" hidden>Adminlar</button>
   </div>
@@ -229,27 +227,17 @@ main{padding-bottom:80px!important}
 
   <section id="tab-jobs" hidden>
     <div class="row"><h2 style="margin-right:auto">Vakansiyalar</h2><button class="btn gold sm" type="button" id="jadd">+ Yangi vakansiya</button></div>
-    <p class="muted">Nomzodlar saytda ariza (ism, telefon, yosh) qoldiradi — ariza faqat shu paneldagi "Murojaatlar" bo'limida ko'rinadi, Telegramga yuborilmaydi.</p>
+    <p class="muted">Nomzodlar saytda ariza (ism, telefon, yosh) qoldiradi — arizalar shu bo'limning pastida ko'rinadi.</p>
     <div class="cards" id="jlist"></div>
-  </section>
-
-  <section id="tab-site" hidden>
-    <div class="row"><h2 style="margin-right:auto">Yandex xarita</h2></div>
-    <form id="siteform">
-      <p class="help">Yandex xarita: yandex.uz/maps da restoranni toping → <b>"Ulashish" → "Saytga qo'yish"</b> bo'limidagi havolani (<code>https://yandex.uz/map-widget/...</code>) pastga qo'ying. "Yandex'da ochish" uchun oddiy xarita havolasini qo'ying.</p>
-      <label>Yandex xarita (embed havolasi)<input id="yandex_embed" placeholder="https://yandex.uz/map-widget/v1/..."></label>
-      <label>Yandex'da ochish (havola)<input id="yandex_link" placeholder="https://yandex.uz/maps/..."></label>
-      <div class="row" style="margin:0"><button class="btn gold" type="submit">Saqlash</button><span class="muted" id="s-saved"></span></div>
-    </form>
+    <div class="row" style="margin:34px 0 8px"><h2 style="font-size:20px;margin-right:auto">Vakansiya arizalari</h2><button class="btn sm" type="button" id="apreload">Yangilash</button></div>
+    <p class="muted">Shaxsiy ma'lumotlar: arizalar faqat shu yerda ko'rinadi, Telegramga yuborilmaydi.</p>
+    <div class="cards" id="applist"></div>
   </section>
 
   <section id="tab-inbox" hidden>
     <div class="row"><h2 style="margin-right:auto">Murojaatlar</h2><button class="btn sm" type="button" id="ireload">Yangilash</button></div>
     <h2 style="font-size:20px;margin:6px 0 8px">Taklif va shikoyatlar</h2>
     <div class="cards" id="fblist"></div>
-    <h2 style="font-size:20px;margin:26px 0 8px">Vakansiya arizalari</h2>
-    <p class="muted">Shaxsiy ma'lumotlar: arizalar faqat shu yerda ko'rinadi, Telegramga yuborilmaydi.</p>
-    <div class="cards" id="applist"></div>
   </section>
 
   <section id="tab-admins" hidden>
@@ -301,8 +289,8 @@ main{padding-bottom:80px!important}
     <label><input type="checkbox" data-al="nuts"> yong'oq</label>
     <label><input type="checkbox" data-al="fish"> baliq</label>
   </div>
-  <p class="help"><b>Oshpaz tavsiyasi</b> belgilansa, saytda taom yonida ★ chiqadi va mehmon "Oshpaz tavsiyasi" filtri orqali shu taomlarni topadi.
-  <b>Allergenlar</b> saytda "A2" kabi belgi bo'lib chiqadi: taomni bosgan mehmon qaysi allergenlar borligini ko'radi. "Glyutensiz" filtri glyuten belgilangan taomlarni yashiradi.</p>
+  <p class="help"><b>Oshpaz tavsiyasi</b> belgilansa, saytda taom yonida ★ chiqadi.
+  <b>Allergenlar</b> saytda "A2" kabi belgi bo'lib chiqadi: taomni bosgan mehmon qaysi allergenlar borligini ko'radi.</p>
   <p class="err" id="derr"></p>
   <div class="row" style="justify-content:flex-end;margin:0">
     <button class="btn" type="button" id="dcancel">Bekor qilish</button>
@@ -439,7 +427,7 @@ $("#logout").addEventListener("click", logout);
 function loadTab(name) {
   if (loaded[name]) return;
   loaded[name] = 1;
-  ({ videos: loadVideos, jobs: loadJobs, site: loadSite, inbox: loadInbox, admins: loadAdmins }[name] || (() => {}))();
+  ({ videos: loadVideos, jobs: () => { loadJobs(); loadApps(); }, inbox: loadInbox, admins: loadAdmins }[name] || (() => {}))();
 }
 $$(".tabs button").forEach(b => b.addEventListener("click", () => {
   $$(".tabs button").forEach(x => x.setAttribute("aria-selected", x === b));
@@ -672,7 +660,7 @@ $("#dform").addEventListener("submit", async e => {
   } catch (er) { $("#derr").textContent = er.message; }
 });
 
-// ======== Yangi bo'limlar (video, vakansiya, sayt, murojaatlar, adminlar) ========
+// ======== Yangi bo'limlar (video, vakansiya, murojaatlar, adminlar) ========
 let content = null;
 async function reloadContent() { content = await api("/api/admin/content"); return content; }
 
@@ -748,32 +736,10 @@ $("#jform").addEventListener("submit", async e => {
   catch (er) { $("#jerr").textContent = er.message === "invalid" ? "Lavozim (UZ) shart" : er.message; }
 });
 
-// -------- Yandex xarita --------
-async function loadSite() { try { await reloadContent(); renderSite(); } catch (e) { toast(e.message); } }
-function renderSite() {
-  const s = content.settings || {};
-  $("#yandex_embed").value = s.yandex_embed || ""; $("#yandex_link").value = s.yandex_link || "";
-}
-$("#siteform").addEventListener("submit", async e => {
-  e.preventDefault();
-  const body = {
-    yandex_embed: $("#yandex_embed").value, yandex_link: $("#yandex_link").value,
-  };
-  try { await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(body) }); $("#s-saved").textContent = "Saqlandi ✓"; setTimeout(() => $("#s-saved").textContent = "", 2500); toast("Saqlandi"); } catch (er) { toast(er.message); }
-});
-
-// -------- Murojaatlar (feedback + arizalar) --------
-const FB = { suggest: "💡 Taklif", inquiry: "✉️ Murojaat", complaint: "⚠️ Shikoyat" };
-async function loadInbox() {
+// -------- Vakansiya arizalari (Vakansiyalar bo'limida) --------
+async function loadApps() {
   try {
-    const [f, a] = await Promise.all([api("/api/admin/feedback"), api("/api/admin/applications")]);
-    $("#fblist").innerHTML = f.feedback.length ? f.feedback.map(x => `
-      <article class="res"><div>
-        <b>${esc(FB[x.kind] || x.kind)}</b> ${x.phone ? `· <a href="tel:${esc(x.phone)}" style="color:var(--gold2)">${esc(x.phone)}</a>` : ""} ${x.name ? "· " + esc(x.name) : ""}
-        ${x.message ? `<div class="meta">💬 ${esc(x.message)}</div>` : ""}
-        <div class="meta" style="font-size:14px">#${x.id}${x.has_media === 2 ? " · 📎 fayl yetib kelmadi" : x.has_media ? " · 📎 fayl Telegramda" : ""} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · Telegram ✓" : " · Telegram: yuborilmagan"}</div>
-      </div><div class="act">${resendBtn("feedback", x)}<button class="btn sm red" data-fdel="${x.id}">O'chirish</button></div></article>`).join("")
-      : `<p class="muted">Hali murojaat yo'q.</p>`;
+    const a = await api("/api/admin/applications");
     $("#applist").innerHTML = a.applications.length ? a.applications.map(x => `
       <article class="res"><div>
         <b>${esc(x.name)}</b> · <a href="tel:${esc(x.phone)}" style="color:var(--gold2)">${esc(x.phone)}</a>
@@ -781,11 +747,27 @@ async function loadInbox() {
         <div class="meta" style="font-size:14px">#${x.id} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · ilgari Telegramga yuborilgan" : ""}</div>
       </div><div class="act"><button class="btn sm red" data-adel="${x.id}">O'chirish</button></div></article>`).join("")
       : `<p class="muted">Hali ariza yo'q.</p>`;
+  } catch (e) { $("#applist").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+$("#apreload").addEventListener("click", loadApps);
+$("#applist").addEventListener("click", async e => { const d = e.target.closest("[data-adel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/applications/" + d.dataset.adel, { method: "DELETE" }); toast("O'chirildi"); loadApps(); } catch (er) { toast(er.message); } });
+
+// -------- Murojaatlar (taklif va shikoyatlar) --------
+const FB = { suggest: "💡 Taklif", inquiry: "✉️ Murojaat", complaint: "⚠️ Shikoyat" };
+async function loadInbox() {
+  try {
+    const f = await api("/api/admin/feedback");
+    $("#fblist").innerHTML = f.feedback.length ? f.feedback.map(x => `
+      <article class="res"><div>
+        <b>${esc(FB[x.kind] || x.kind)}</b> ${x.phone ? `· <a href="tel:${esc(x.phone)}" style="color:var(--gold2)">${esc(x.phone)}</a>` : ""} ${x.name ? "· " + esc(x.name) : ""}
+        ${x.message ? `<div class="meta">💬 ${esc(x.message)}</div>` : ""}
+        <div class="meta" style="font-size:14px">#${x.id}${x.has_media === 2 ? " · 📎 fayl yetib kelmadi" : x.has_media ? " · 📎 fayl Telegramda" : ""} · ${fmtWhen(x.created_at)}${x.tg_sent ? " · Telegram ✓" : " · Telegram: yuborilmagan"}</div>
+      </div><div class="act">${resendBtn("feedback", x)}<button class="btn sm red" data-fdel="${x.id}">O'chirish</button></div></article>`).join("")
+      : `<p class="muted">Hali murojaat yo'q.</p>`;
   } catch (e) { $("#fblist").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
 $("#ireload").addEventListener("click", loadInbox);
 $("#fblist").addEventListener("click", async e => { const rs = e.target.closest("[data-resend]"); if (rs) return resend(rs, loadInbox); const d = e.target.closest("[data-fdel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/feedback/" + d.dataset.fdel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
-$("#applist").addEventListener("click", async e => { const d = e.target.closest("[data-adel]"); if (!d) return; if (!confirmDel(d)) return; try { await api("/api/admin/applications/" + d.dataset.adel, { method: "DELETE" }); toast("O'chirildi"); loadInbox(); } catch (er) { toast(er.message); } });
 
 // -------- Adminlar (faqat super) --------
 let admins = [];

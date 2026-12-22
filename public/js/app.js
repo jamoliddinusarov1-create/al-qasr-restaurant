@@ -12,7 +12,7 @@ if (!T[lang]) lang = "uz";
 const t = k => (T[lang] && T[lang][k]) || T.uz[k] || k;
 // 409 = bir xil so'rov hozirgina qabul qilingan, 429 = juda ko'p urinish
 const errText = (err, base) => t({ 409: "err.dup", 429: "err.many" }[err.message] || base);
-const st = { menu: null, cat: "all", q: "", f: new Set() };
+const st = { menu: null, cat: "all", q: "" };
 
 function applyLang() {
   document.documentElement.lang = lang;
@@ -43,10 +43,6 @@ const tagIcon = { veg: "veg", spicy: "spicy", signature: "star" };
 
 function match(d) {
   if (st.cat !== "all" && d.category !== st.cat) return false;
-  if (st.f.has("veg") && !d.tags.includes("veg")) return false;
-  if (st.f.has("spicy") && !d.tags.includes("spicy")) return false;
-  if (st.f.has("signature") && !d.tags.includes("signature")) return false;
-  if (st.f.has("nogluten") && d.allergens.includes("gluten")) return false;
   if (st.q) {
     const hay = [d.name.uz, d.name.ru, d.name.en, d.ingredients.uz, d.ingredients.ru, d.ingredients.en].join(" ").toLowerCase();
     if (!hay.includes(st.q)) return false;
@@ -99,13 +95,6 @@ $("#cats").addEventListener("click", e => {
   $("#menu").scrollIntoView({ block: "start" });
 });
 $("#q").addEventListener("input", e => { st.q = e.target.value.trim().toLowerCase(); renderDishes(); });
-$("#filters").addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
-  const f = b.dataset.f;
-  st.f.has(f) ? st.f.delete(f) : st.f.add(f);
-  b.setAttribute("aria-pressed", st.f.has(f));
-  renderDishes();
-});
 
 // dish details
 const dlg = $("#dish");
@@ -142,9 +131,9 @@ $("#gnext").addEventListener("click", () => step(1));
 G.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
 
 // ---------- map ----------
+$("#yxopen").href = CFG.yandexLink;
 $("#showmap").addEventListener("click", () => {
-  const src = (st.yx && st.yx.embed) || CFG.yandexEmbed || CFG.mapEmbed;
-  $("#map").innerHTML = `<iframe src="${esc(src)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Yandex xarita" allowfullscreen></iframe>`;
+  $("#map").innerHTML = `<iframe src="${esc(CFG.yandexEmbed)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Yandex xarita" allowfullscreen></iframe>`;
 });
 
 // ---------- reservation ----------
@@ -212,15 +201,10 @@ form.addEventListener("submit", async e => {
   const data = Object.fromEntries(new FormData(form)); data.lang = lang; data.date = iso;
   msg.className = "msg"; msg.textContent = t("res.sending"); send.disabled = true;
   try {
-    if (!CFG.bookingEndpoint) {
-      await new Promise(r => setTimeout(r, 700));
-      msg.className = "msg ok"; msg.textContent = t("res.ok") + " " + t("res.demo");
-    } else {
-      const r = await fetch(CFG.bookingEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
-      const out = await r.json().catch(() => ({}));
-      if (!r.ok || !out.ok) throw new Error(r.status);
-      msg.className = "msg ok"; msg.textContent = t("res.ok") + (out.demo ? " " + t("res.demo") : "");
-    }
+    const r = await fetch(CFG.bookingEndpoint || "/api/reserve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    const out = await r.json().catch(() => ({}));
+    if (!r.ok || !out.ok) throw new Error(r.status);
+    msg.className = "msg ok"; msg.textContent = t("res.ok");
     form.reset(); $("#r-guests").value = 2; phoneIn.value = PFX;
   } catch (err) {
     msg.className = "msg err"; msg.textContent = errText(err, "res.err");
@@ -241,10 +225,10 @@ function attachPhone(input) {
   });
 }
 
-// ---------- content: videolar, vakansiyalar, Yandex ----------
+// ---------- content: videolar, vakansiyalar ----------
 function renderContent() {
   const c = st.content; if (!c) return;
-  renderVideos(c); renderJobs(c); renderYandex(c);
+  renderVideos(c); renderJobs(c);
 }
 function renderVideos(c) {
   const vids = c.videos || [], sec = $("#videos");
@@ -275,11 +259,6 @@ function renderJobs(c) {
       <a class="btn gold" href="#apply" data-id="${j.id}">${esc(t("job.apply"))}</a></div></article>`;
   }).join("");
   $("#a-pos").innerHTML = jobs.map(j => `<option value="${j.id}">${esc(j.title[lang] || j.title.uz)}</option>`).join("");
-}
-function renderYandex(c) {
-  const s = (c && c.settings) || {};
-  st.yx = { embed: s.yandex_embed || CFG.yandexEmbed || CFG.mapEmbed, link: s.yandex_link || CFG.yandexLink || "", route: s.route_link || s.yandex_link || CFG.yandexLink || "" };
-  const open = $("#yxopen"); if (open && st.yx.link) open.href = st.yx.link;
 }
 
 // Vakansiya kartasidan "Ariza topshirish" bosilsa, lavozimni tanlaydi

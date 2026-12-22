@@ -7,8 +7,8 @@ uz:{
  "hero.lead":"50 dan ortiq taom, tandir va o'choqda pishgan go'sht, katta oilaviy dasturxonlar va banketlar.",
  "hero.call":"Qo'ng'iroq qilish","hero.reserve":"Stol bron qilish",
  "facts.dishes":"xil taom","facts.hours":"har kuni","facts.halal":"halol",
- "menu.title":"Menyu","menu.note":"Demo: taomlar, narxlar va rasmlar taxminiy.","menu.search":"Taom yoki masalliqni qidiring","menu.empty":"Hech narsa topilmadi.","menu.all":"Hammasi",
- "tag.veg":"Vegetarian","tag.spicy":"Achchiq","tag.signature":"Oshpaz tavsiyasi","tag.nogluten":"Glyutensiz","tag.halal":"Halol",
+ "menu.title":"Menyu","menu.search":"Taom yoki masalliqni qidiring","menu.empty":"Hech narsa topilmadi.","menu.all":"Hammasi",
+ "tag.veg":"Vegetarian","tag.spicy":"Achchiq","tag.signature":"Oshpaz tavsiyasi","tag.halal":"Halol",
  "legend.al":"Allergenlar",
  "al.gluten":"glyuten","al.dairy":"sut","al.egg":"tuxum","al.nuts":"yong'oq","al.fish":"baliq",
  "dish.ingredients":"Tarkibi","dish.portion":"Porsiya","dish.price":"Narxi","dish.allergens":"Allergenlar","dish.none":"yo'q",
@@ -23,7 +23,7 @@ uz:{
  "res.title":"Stol bron qilish","res.lead":"Formani to'ldiring, administratorimiz 15 daqiqa ichida qo'ng'iroq qilib tasdiqlaydi.","res.or":"Yoki qo'ng'iroq qiling:",
  "res.name":"Ismingiz","res.phone":"Telefon","res.date":"Sana","res.time":"Vaqt","res.guests":"Mehmonlar","res.type":"Bron turi",
  "res.t1":"Oddiy stol","res.t2":"Oilaviy xona","res.t3":"VIP xona","res.t4":"Banket / bayram","res.comment":"Izoh","res.send":"Bron so'rovini yuborish",
- "res.sending":"Yuborilmoqda…","res.ok":"Rahmat! So'rovingiz qabul qilindi, tez orada qo'ng'iroq qilamiz.","res.demo":"Demo rejim: so'rov hech qayerga yuborilmadi. Haqiqiy saytda u restoranning Telegram botiga keladi.","res.err":"Yuborib bo'lmadi. Iltimos, qo'ng'iroq qiling: +998 90 378 72 72","res.invalid":"Iltimos, belgilangan maydonlarni to'ldiring.",
+ "res.sending":"Yuborilmoqda…","res.ok":"Rahmat! So'rovingiz qabul qilindi, tez orada qo'ng'iroq qilamiz.","res.err":"Yuborib bo'lmadi. Iltimos, qo'ng'iroq qiling: +998 90 378 72 72","res.invalid":"Iltimos, belgilangan maydonlarni to'ldiring.",
  "con.title":"Bizni toping","con.addr":"Manzil","con.addrv":"Termiz shahri, Surxondaryo viloyati","con.phone":"Telefon","con.hours":"Ish vaqti","con.hoursv":"Har kuni, 9:00 – 23:00","con.delivery":"Yetkazib berish","con.deliveryv":"Termiz bo'ylab, telefon orqali buyurtma","con.mapt":"Al Qasr, Termiz","con.showmap":"Xaritani ko'rsatish","con.route":"Yo'nalish olish",
  "nav.videos":"Videolar","nav.vacancy":"Vakansiya","nav.feedback":"Taklif",
  "brand.title":"Bizning brendimiz",
@@ -33,7 +33,7 @@ uz:{
  "fb.title":"Taklif va shikoyatlar","fb.lead":"Fikringiz biz uchun muhim. Taklif yoki shikoyatingizni yozing — rasm yoki video ham biriktirishingiz mumkin.","fb.type":"Xabar turi","fb.suggest":"💡 Taklif","fb.complaint":"⚠️ Shikoyat","fb.name":"Ism (ixtiyoriy)","fb.phone":"Telefon (ixtiyoriy)","fb.msg":"Xabaringiz","fb.media":"Rasm yoki video biriktirish","fb.pick":"Fayl tanlang yoki shu yerga tashlang","fb.filetypes":"JPG, PNG yoki MP4 — 25 MB gacha","fb.send":"Yuborish","fb.file":"Tanlangan fayl:",
  "err.dup":"So'rovingiz hozirgina qabul qilindi. O'zgartirish kerak bo'lsa, 1 daqiqadan keyin qayta yuboring yoki qo'ng'iroq qiling: +998 90 378 72 72","err.many":"Juda ko'p so'rov yuborildi. Birozdan keyin urinib ko'ring yoki qo'ng'iroq qiling: +998 90 378 72 72","form.sending":"Yuborilmoqda…","form.ok":"Rahmat! Yuborildi.","form.err":"Yuborib bo'lmadi. Keyinroq urinib ko'ring yoki qo'ng'iroq qiling.","form.invalid":"Iltimos, maydonlarni to'g'ri to'ldiring.",
  "loc.open":"Yandex'da ochish",
- "foot.note":"© 2026 Al Qasr, Termiz. Demo sayt: taomlar, narxlar va rasmlar taxminiy."
+ "foot.note":"© 2026 Al Qasr, Termiz. Barcha huquqlar himoyalangan."
 },
 ru:{
  "res.phonehint":"Пример: +998 90 123 45 67","res.badphone":"Введите номер полностью: 9 цифр после +998.","res.dateph":"ДД/ММ/ГГГГ","res.datehint":"Пример: 24/12/2026","res.timehint":"24-часовой формат, 09:00 – 22:30","res.timepick":"Выберите время","res.baddate":"Введите дату в формате ДД/ММ/ГГГГ, например 24/12/2026. Дата не должна быть в прошлом.",
@@ -43,8 +43,8 @@ ru:{
  "hero.lead":"Более 50 блюд, мясо из тандыра и казана, большие семейные застолья и банкеты.",
  "hero.call":"Позвонить","hero.reserve":"Забронировать стол",
  "facts.dishes":"блюд","facts.hours":"ежедневно","facts.halal":"халяль",
- "menu.title":"Меню","menu.note":"Демо: блюда, цены и фото приблизительные.","menu.search":"Найти блюдо или ингредиент","menu.empty":"Ничего не найдено.","menu.all":"Все",
- "tag.veg":"Вегетарианское","tag.spicy":"Острое","tag.signature":"Выбор шефа","tag.nogluten":"Без глютена","tag.halal":"Халяль",
+ "menu.title":"Меню","menu.search":"Найти блюдо или ингредиент","menu.empty":"Ничего не найдено.","menu.all":"Все",
+ "tag.veg":"Вегетарианское","tag.spicy":"Острое","tag.signature":"Выбор шефа","tag.halal":"Халяль",
  "legend.al":"Аллергены",
  "al.gluten":"глютен","al.dairy":"молоко","al.egg":"яйцо","al.nuts":"орехи","al.fish":"рыба",
  "dish.ingredients":"Состав","dish.portion":"Порция","dish.price":"Цена","dish.allergens":"Аллергены","dish.none":"нет",
@@ -59,7 +59,7 @@ ru:{
  "res.title":"Бронирование стола","res.lead":"Заполните форму, и администратор перезвонит в течение 15 минут для подтверждения.","res.or":"Или позвоните:",
  "res.name":"Ваше имя","res.phone":"Телефон","res.date":"Дата","res.time":"Время","res.guests":"Гостей","res.type":"Тип брони",
  "res.t1":"Обычный стол","res.t2":"Семейная кабинка","res.t3":"VIP-кабинка","res.t4":"Банкет / праздник","res.comment":"Комментарий","res.send":"Отправить заявку",
- "res.sending":"Отправляем…","res.ok":"Спасибо! Заявка принята, скоро перезвоним.","res.demo":"Демо-режим: заявка никуда не отправлена. На настоящем сайте она придёт в Telegram-бот ресторана.","res.err":"Не удалось отправить. Позвоните: +998 90 378 72 72","res.invalid":"Пожалуйста, заполните отмеченные поля.",
+ "res.sending":"Отправляем…","res.ok":"Спасибо! Заявка принята, скоро перезвоним.","res.err":"Не удалось отправить. Позвоните: +998 90 378 72 72","res.invalid":"Пожалуйста, заполните отмеченные поля.",
  "con.title":"Как нас найти","con.addr":"Адрес","con.addrv":"г. Термез, Сурхандарьинская область","con.phone":"Телефон","con.hours":"Часы работы","con.hoursv":"Ежедневно, 9:00 – 23:00","con.delivery":"Доставка","con.deliveryv":"По Термезу, заказ по телефону","con.mapt":"Al Qasr, Термез","con.showmap":"Показать карту","con.route":"Построить маршрут",
  "nav.videos":"Видео","nav.vacancy":"Вакансии","nav.feedback":"Отзывы",
  "brand.title":"Наш бренд",
@@ -69,7 +69,7 @@ ru:{
  "fb.title":"Отзывы и жалобы","fb.lead":"Ваше мнение важно. Напишите предложение или жалобу — можно приложить фото или видео.","fb.type":"Тип сообщения","fb.suggest":"💡 Предложение","fb.complaint":"⚠️ Жалоба","fb.name":"Имя (необязательно)","fb.phone":"Телефон (необязательно)","fb.msg":"Ваше сообщение","fb.media":"Прикрепить фото или видео","fb.pick":"Выберите файл или перетащите сюда","fb.filetypes":"JPG, PNG или MP4 — до 25 МБ","fb.send":"Отправить","fb.file":"Выбранный файл:",
  "err.dup":"Ваша заявка только что принята. Чтобы изменить её, отправьте снова через минуту или позвоните: +998 90 378 72 72","err.many":"Слишком много запросов. Попробуйте позже или позвоните: +998 90 378 72 72","form.sending":"Отправляем…","form.ok":"Спасибо! Отправлено.","form.err":"Не удалось отправить. Попробуйте позже или позвоните.","form.invalid":"Пожалуйста, заполните поля правильно.",
  "loc.open":"Открыть в Яндексе",
- "foot.note":"© 2026 Al Qasr, Термез. Демо-сайт: блюда, цены и фото приблизительные."
+ "foot.note":"© 2026 Al Qasr, Термез. Все права защищены."
 },
 en:{
  "res.phonehint":"Example: +998 90 123 45 67","res.badphone":"Enter the full number: 9 digits after +998.","res.dateph":"DD/MM/YYYY","res.datehint":"Example: 24/12/2026","res.timehint":"24-hour time, 09:00 – 22:30","res.timepick":"Choose a time","res.baddate":"Enter the date as DD/MM/YYYY, e.g. 24/12/2026. It can't be in the past.",
@@ -79,8 +79,8 @@ en:{
  "hero.lead":"Over 50 dishes, meat from the tandoor and kazan, big family feasts and banquets.",
  "hero.call":"Call us","hero.reserve":"Book a table",
  "facts.dishes":"dishes","facts.hours":"every day","facts.halal":"halal",
- "menu.title":"Menu","menu.note":"Demo: dishes, prices and photos are approximate.","menu.search":"Search a dish or ingredient","menu.empty":"Nothing found.","menu.all":"All",
- "tag.veg":"Vegetarian","tag.spicy":"Spicy","tag.signature":"Chef's pick","tag.nogluten":"Gluten-free","tag.halal":"Halal",
+ "menu.title":"Menu","menu.search":"Search a dish or ingredient","menu.empty":"Nothing found.","menu.all":"All",
+ "tag.veg":"Vegetarian","tag.spicy":"Spicy","tag.signature":"Chef's pick","tag.halal":"Halal",
  "legend.al":"Allergens",
  "al.gluten":"gluten","al.dairy":"dairy","al.egg":"egg","al.nuts":"nuts","al.fish":"fish",
  "dish.ingredients":"Ingredients","dish.portion":"Portion","dish.price":"Price","dish.allergens":"Allergens","dish.none":"none",
@@ -95,7 +95,7 @@ en:{
  "res.title":"Book a table","res.lead":"Fill in the form and our host will call you within 15 minutes to confirm.","res.or":"Or call:",
  "res.name":"Your name","res.phone":"Phone","res.date":"Date","res.time":"Time","res.guests":"Guests","res.type":"Booking type",
  "res.t1":"Regular table","res.t2":"Family room","res.t3":"VIP room","res.t4":"Banquet / event","res.comment":"Comment","res.send":"Send booking request",
- "res.sending":"Sending…","res.ok":"Thank you! Your request was received, we'll call you shortly.","res.demo":"Demo mode: the request was not sent anywhere. On the live site it goes to the restaurant's Telegram bot.","res.err":"Couldn't send. Please call +998 90 378 72 72","res.invalid":"Please fill in the highlighted fields.",
+ "res.sending":"Sending…","res.ok":"Thank you! Your request was received, we'll call you shortly.","res.err":"Couldn't send. Please call +998 90 378 72 72","res.invalid":"Please fill in the highlighted fields.",
  "con.title":"Find us","con.addr":"Address","con.addrv":"Termez, Surkhandarya region","con.phone":"Phone","con.hours":"Opening hours","con.hoursv":"Daily, 9:00 – 23:00","con.delivery":"Delivery","con.deliveryv":"Across Termez, order by phone","con.mapt":"Al Qasr, Termez","con.showmap":"Show map","con.route":"Get directions",
  "nav.videos":"Videos","nav.vacancy":"Jobs","nav.feedback":"Feedback",
  "brand.title":"Our brand",
@@ -105,6 +105,6 @@ en:{
  "fb.title":"Feedback & complaints","fb.lead":"Your feedback matters. Send a suggestion or complaint — you can attach a photo or video.","fb.type":"Message type","fb.suggest":"💡 Suggestion","fb.complaint":"⚠️ Complaint","fb.name":"Name (optional)","fb.phone":"Phone (optional)","fb.msg":"Your message","fb.media":"Attach a photo or video","fb.pick":"Choose a file or drop it here","fb.filetypes":"JPG, PNG or MP4 — up to 25 MB","fb.send":"Send","fb.file":"Selected file:",
  "err.dup":"Your request was just received. To change it, send again in a minute or call +998 90 378 72 72","err.many":"Too many requests. Please try again later or call +998 90 378 72 72","form.sending":"Sending…","form.ok":"Thank you! Sent.","form.err":"Couldn't send. Try again later or call us.","form.invalid":"Please fill in the fields correctly.",
  "loc.open":"Open in Yandex",
- "foot.note":"© 2026 Al Qasr, Termez. Demo site: dishes, prices and photos are approximate."
+ "foot.note":"© 2026 Al Qasr, Termez. All rights reserved."
 }
 };

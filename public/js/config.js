@@ -1,5 +1,5 @@
 // Sayt sozlamalari.
-// Formalar backend (Worker) ga yuboriladi. Bo'sh ("") qilinsa, demo rejim.
+// Formalar backend (Worker) ga yuboriladi.
 window.ALQASR_CONFIG = {
   bookingEndpoint: "/api/reserve",
   menuEndpoint: "/api/menu",
@@ -7,8 +7,7 @@ window.ALQASR_CONFIG = {
   feedbackEndpoint: "/api/feedback",
   applyEndpoint: "/api/vacancy-apply",
   phone: "+998903787272",
-  mapEmbed: "https://www.google.com/maps?q=Al+Qasr+restaurant+Termez&output=embed",
-  // Admin panel sozlamasi bo'sh bo'lsa, ishlatiladigan zaxira Yandex xaritasi:
-  yandexEmbed: "https://yandex.uz/map-widget/v1/?text=Al%20Qasr%20Termiz&z=14",
-  yandexLink: "https://yandex.uz/maps/?text=Al%20Qasr%20Termiz"
+  // Yandex xarita: sahifadagi xarita va "Yandex'da ochish" havolasi
+  yandexEmbed: "https://yandex.uz/map-widget/v1/?oid=141638189234&ol=biz&z=16",
+  yandexLink: "https://yandex.uz/maps/org/al_qasr_termiz/141638189234/"
 };

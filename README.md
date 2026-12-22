@@ -2,14 +2,14 @@
 
 Bu loyiha to'liq bepul ishlaydi: Cloudflare Workers (sayt va API), D1 (baza) va Telegram bot (bron xabarlari).
 
-Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
+Jonli sayt: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
 
 ## Nimalar bor
 
 | Qism | Vazifasi |
 |---|---|
 | `public/` | Sayt: menyu, videolar, vakansiyalar, taklif/shikoyat, Yandex xarita, 3 til |
-| `public/admin/` | Admin panel (`/admin`): bronlar, menyu, videolar, vakansiyalar, Yandex xarita, murojaatlar |
+| `public/admin/` | Admin panel (`/admin`): bronlar, menyu, videolar, vakansiyalar va arizalar, murojaatlar |
 | `src/index.js` | Backend (API): menyu, bron, admin |
 | `migrations/` | Baza jadvallari |
 | `seed/seed.sql` | Boshlang'ich menyu (53 taom) |
@@ -17,15 +17,15 @@ Jonli demo: https://al-qasr-restaurant.jamoliddinusarov1.workers.dev
 
 ## Yangi bo'limlar
 
-Saytga quyidagilar qo'shildi (brend rasmidan tashqari hammasi admin paneldan boshqariladi):
+Saytga quyidagilar qo'shildi (brend rasmi va Yandex xaritadan tashqari hammasi admin paneldan boshqariladi):
 
 - **Bizning brendimiz** — bitta brend rasmi: `public/img/brand.jpg`. Almashtirish uchun shu faylni yangisiga almashtiring.
 - **Videolar** — YouTube yoki Instagram havolasi bilan qo'shiladi. YouTube muqovasi avtomatik olinadi.
-- **Vakansiyalar** — bo'sh ish o'rinlari. Nomzod **ism, telefon, yosh** yozib ariza qoldiradi. Ariza Telegramga yuborilmaydi, faqat admin panelda ko'rinadi.
+- **Vakansiyalar** — bo'sh ish o'rinlari. Nomzod **ism, telefon, yosh** yozib ariza qoldiradi. Ariza Telegramga yuborilmaydi, faqat admin paneldagi **Vakansiyalar** bo'limida ko'rinadi.
 - **Taklif va shikoyatlar** — tur (taklif/shikoyat) tanlanadi, rasm yoki video biriktirsa bo'ladi.
-- **Yandex xarita** — Google o'rniga Yandex xaritasi. Embed va havola admin paneldan sozlanadi.
+- **Yandex xarita** — Google o'rniga Yandex xaritasi. Embed va havola `public/js/config.js` da yozilgan (`yandexEmbed`, `yandexLink`).
 
-Bron va taklif/shikoyat Telegram guruhiga boradi, vakansiya arizasi esa bormaydi (nomzodning shaxsiy ma'lumotlari). Guruhda **Topics** yoqilsa, har bo'lim o'z topic'iga tushadi (`.dev.vars` dagi `TG_TOPIC_*` qarang). Taklif, shikoyat va arizalar admin paneldagi **Murojaatlar** bo'limida ham ko'rinadi.
+Bron va taklif/shikoyat Telegram guruhiga boradi, vakansiya arizasi esa bormaydi (nomzodning shaxsiy ma'lumotlari). Guruhda **Topics** yoqilsa, har bo'lim o'z topic'iga tushadi (`.dev.vars` dagi `TG_TOPIC_*` qarang). Taklif va shikoyatlar admin paneldagi **Murojaatlar** bo'limida ham ko'rinadi.
 
 ### Yashirin superadmin
 
@@ -138,7 +138,7 @@ Hammasi Cloudflare'ning bepul tarifida ishlaydi: kuniga 100 000 so'rov va 5 GB g
 
 ## Rasmlar
 
-Taom rasmlari Unsplash'dan olingan, bepul litsenziyada (ro'yxati `CREDITS.txt` da). Narxlar va taomlar taxminiy, demo uchun qo'yilgan.
+Taom rasmlari Unsplash'dan olingan, bepul litsenziyada (ro'yxati `CREDITS.txt` da). `seed/seed.sql` dagi taom va narxlar namuna, haqiqiysi admin panelda kiritiladi.
 
 ## Features
 - Menu in 3 languages (UZ/RU/EN)

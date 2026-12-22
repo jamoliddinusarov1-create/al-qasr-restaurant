@@ -193,7 +193,7 @@ function leaderFrom(s) {
   };
 }
 async function getContent(env, { all = false } = {}) {
-  if (!(await hasSections(env))) return { source: "empty", leader: leaderFrom({}), brands: [], videos: [], vacancies: [], settings: {} };
+  if (!(await hasSections(env))) return { source: "empty", leader: leaderFrom({}), brands: [], videos: [], vacancies: [] };
   const where = all ? "" : "WHERE available = 1";
   const [s, brands, videos, vacancies] = await Promise.all([
     getSettings(env),
@@ -207,7 +207,6 @@ async function getContent(env, { all = false } = {}) {
     brands: brands.results.map(b => ({ id: b.id, name: b.name, logo: b.logo, url: b.url, sort: b.sort })),
     videos: videos.results.map(rowToVideo),
     vacancies: vacancies.results.map(rowToVacancy),
-    settings: { yandex_embed: s.yandex_embed || "", yandex_link: s.yandex_link || "", route_link: s.route_link || "" },
   };
 }
 
@@ -310,7 +309,6 @@ async function finishForm(env, ctx, table, row, file) {
     return json({ ok: true, id: row.id });
   }
   const tg = await deliver(env, table, row, file);
-  if (tg.reason === "not_configured") return json({ ok: true, demo: true });
   return tg.ok ? json({ ok: true, id: null }) : json({ ok: false, error: "telegram_failed" }, 502);
 }
 // Takrorni bloklab, bazaga yozadi. Yozish xato bersa, mijoz darhol qayta urina oladi.
@@ -712,12 +710,12 @@ async function admin(req, env, path) {
     if (m === "DELETE") { await env.DB.prepare("DELETE FROM brands WHERE id = ?").bind(id).run(); return json({ ok: true }); }
   }
 
-  // ---- settings (rahbar + yandex) ----
+  // ---- settings (rahbar) ----
   if (path === "/api/admin/settings" && m === "GET") return json({ ok: true, settings: await getSettings(env) });
   if (path === "/api/admin/settings" && m === "PUT") {
     const d = await req.json().catch(() => ({}));
     const allowed = ["leader_name", "leader_photo", "leader_role_uz", "leader_role_ru", "leader_role_en",
-      "leader_quote_uz", "leader_quote_ru", "leader_quote_en", "yandex_embed", "yandex_link", "route_link"];
+      "leader_quote_uz", "leader_quote_ru", "leader_quote_en"];
     const stmts = [];
     for (const k of allowed) if (k in d) stmts.push(env.DB.prepare("INSERT INTO settings (key,value) VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(k, str(d[k], 600)));
     if (stmts.length) await env.DB.batch(stmts);

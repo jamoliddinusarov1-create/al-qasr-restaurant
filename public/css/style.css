@@ -79,9 +79,6 @@ svg{fill:currentColor}
 .search svg{width:20px;height:20px;color:var(--gold);flex:none}
 .search input{flex:1;background:none;border:0;color:var(--ink);font:16px var(--sans);outline:none;min-height:46px}
 .search:focus-within{border-color:var(--gold)}
-.filters{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);color:var(--ink);font:600 14px var(--sans);padding:0 14px;min-height:44px;border-radius:999px;cursor:pointer}
-.chip[aria-pressed=true]{border-color:var(--gold);background:#2b2110;color:var(--gold2)}
 .cats{display:flex;gap:8px;padding:6px 0 20px;position:sticky;top:64px;z-index:5;background:linear-gradient(var(--bg) 80%,rgba(12,10,7,0))}
 .cats button{flex:none;background:none;border:1px solid var(--line);color:var(--mut);font:600 15px var(--sans);padding:0 18px;min-height:44px;border-radius:999px;cursor:pointer;white-space:nowrap}
 .cats button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#1a1206}
@@ -108,7 +105,6 @@ svg{fill:currentColor}
 .ic.veg{color:var(--green);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M20 3C9 3 4 8 4 15c0 2 .5 3.6 1.3 5l1.6-1.3C8.6 14 12 10.5 17 9c-4 2.3-7.3 5.6-9 10 1.2.6 2.6 1 4 1 7 0 9-7 8-17z'/%3E%3C/svg%3E")}
 .ic.spicy{color:var(--red);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.2 1.5 1 2.5 2 2.5-1-3 0-6 1-8z'/%3E%3C/svg%3E")}
 .ic.star{color:var(--gold2);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m12 2 3 6.6 7 .7-5.3 4.7 1.6 7L12 17.3 5.7 21l1.6-7L2 9.3l7-.7z'/%3E%3C/svg%3E")}
-.chip .ic{width:20px;height:20px;background:none;border:0}
 .al{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 6px;border-radius:999px;font:700 11px var(--sans);color:#e9b48a;border:1px solid #6b4a2c}
 .empty{text-align:center;color:var(--mut);padding:40px 0}
 .legend{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:28px;color:var(--mut);font-size:14px}
