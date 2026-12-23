@@ -9,12 +9,14 @@ const TYPES = { table: "Oddiy stol", family: "Oilaviy xona", vip: "VIP xona", ba
 const STATUSES = ["new", "confirmed", "cancelled", "done"];
 const TAGS = ["veg", "spicy", "signature"];
 const ALLERGENS = ["gluten", "dairy", "egg", "nuts", "fish"];
-// Xabar turlari + Telegram topic (message_thread_id) uchun env kaliti.
+// Telegram guruhidagi bo'limlar (topic): env kaliti -> guruhdagi nomi.
+const TG_TOPICS = { TG_TOPIC_BOOKING: "Bronlar", TG_TOPIC_FEEDBACK: "Murojaatlar" };
+// Xabar turlari, hammasi "Murojaatlar" bo'limiga boradi.
 // "inquiry" saytdan olib tashlangan, faqat bazadagi eski yozuvlar uchun turibdi.
 const FB_KINDS = {
-  suggest:   { label: "💡 Taklif",   topic: "TG_TOPIC_SUGGEST" },
-  inquiry:   { label: "✉️ Murojaat", topic: "TG_TOPIC_INQUIRY" },
-  complaint: { label: "⚠️ Shikoyat", topic: "TG_TOPIC_COMPLAINT" },
+  suggest:   { label: "💡 Taklif" },
+  inquiry:   { label: "✉️ Murojaat" },
+  complaint: { label: "⚠️ Shikoyat" },
 };
 const FB_OPEN = ["suggest", "complaint"]; // saytdan qabul qilinadigan turlar
 const SESSION_TTL = 30 * 86400 * 1000; // 30 kun
@@ -221,15 +223,22 @@ async function tgCall(env, method, init, timeoutMs) {
     return { ok: false, reason: e?.name === "TimeoutError" ? "timeout" : "network" };
   }
 }
-async function sendTelegram(env, text, { topic } = {}) {
-  if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) return { ok: false, reason: "not_configured" };
-  const body = { chat_id: env.TELEGRAM_CHAT_ID, text, parse_mode: "HTML", disable_web_page_preview: true };
-  const tid = topic && env[topic];
-  if (tid) body.message_thread_id = Number(tid);
+// General bo'limiga hech narsa yuborilmaydi: topic ID si yozilmagan bo'lsa, xabar ketmaydi.
+// (1 — General'ning o'zi, shuning uchun u ham qabul qilinmaydi.)
+function tgTarget(env, topic) {
+  if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) return { reason: "not_configured" };
+  const tid = Number(env[topic]);
+  return Number.isInteger(tid) && tid > 1 ? { tid } : { reason: "topic_not_configured" };
+}
+async function sendTelegram(env, text, { topic }) {
+  const { tid, reason } = tgTarget(env, topic);
+  if (!tid) return { ok: false, reason };
+  const body = { chat_id: env.TELEGRAM_CHAT_ID, message_thread_id: tid, text, parse_mode: "HTML", disable_web_page_preview: true };
   return tgCall(env, "sendMessage", { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, 8000);
 }
-async function sendTelegramMedia(env, file, caption, { topic, asDocument = false } = {}) {
-  if (!env.TELEGRAM_TOKEN || !env.TELEGRAM_CHAT_ID) return { ok: false, reason: "not_configured" };
+async function sendTelegramMedia(env, file, caption, { topic, asDocument = false }) {
+  const { tid, reason } = tgTarget(env, topic);
+  if (!tid) return { ok: false, reason };
   const mime = file.type || "";
   const method = asDocument ? "sendDocument" : mime.startsWith("image/") ? "sendPhoto" : mime.startsWith("video/") ? "sendVideo" : "sendDocument";
   const field = method === "sendPhoto" ? "photo" : method === "sendVideo" ? "video" : "document";
@@ -237,8 +246,7 @@ async function sendTelegramMedia(env, file, caption, { topic, asDocument = false
   fd.set("chat_id", env.TELEGRAM_CHAT_ID);
   fd.set("caption", caption);
   fd.set("parse_mode", "HTML");
-  const tid = topic && env[topic];
-  if (tid) fd.set("message_thread_id", String(Number(tid)));
+  fd.set("message_thread_id", String(tid));
   fd.set(field, file, file.name || "media");
   return tgCall(env, method, { body: fd }, 18000);
 }
@@ -248,7 +256,7 @@ async function sendTelegramMedia(env, file, caption, { topic, asDocument = false
 // ma'lumotlarini guruh a'zolari ko'rmasligi shart, ariza faqat admin panelda ko'rinadi.
 const FORMS = {
   reservations: {
-    topic: () => "TG_TOPIC_BOOKING",
+    topic: "TG_TOPIC_BOOKING",
     text: r => [
       `🍽 <b>Yangi bron${r.id ? " #" + r.id : ""} — Al Qasr</b>`,
       `👤 ${htmlEsc(r.name)}`,
@@ -261,7 +269,7 @@ const FORMS = {
     ],
   },
   feedback: {
-    topic: r => FB_KINDS[r.kind].topic,
+    topic: "TG_TOPIC_FEEDBACK",
     text: r => [
       `${FB_KINDS[r.kind].label} <b>${r.id ? "#" + r.id + " " : ""}— Al Qasr</b>`,
       r.name ? `👤 ${htmlEsc(r.name)}` : "",
@@ -276,7 +284,7 @@ const FORMS = {
 async function deliver(env, table, row, file = null) {
   const lock = `tg:${table}:${row.id}`;
   if (row.id && !(await claim(env, lock, MIN))) return { ok: false, reason: "in_progress" };
-  const lines = FORMS[table].text(row).filter(Boolean), text = lines.join("\n"), opt = { topic: FORMS[table].topic(row) };
+  const lines = FORMS[table].text(row).filter(Boolean), text = lines.join("\n"), opt = { topic: FORMS[table].topic };
   let tg, mediaLost = false;
   if (row.has_media) {
     // Telegram izohi 1024 belgigacha: uzun matn alohida xabar bo'lib ketadi
@@ -285,7 +293,7 @@ async function deliver(env, table, row, file = null) {
     if (file) {
       media = await sendTelegramMedia(env, file, long ? lines[0] : text, opt);
       // Masalan 10 MB dan katta rasm: sendPhoto rad etadi, hujjat sifatida o'tadi
-      if (!media.ok && !["timeout", "network", "not_configured"].includes(media.reason))
+      if (!media.ok && !["timeout", "network", "not_configured", "topic_not_configured"].includes(media.reason))
         media = await sendTelegramMedia(env, file, long ? lines[0] : text, { ...opt, asDocument: true });
     }
     mediaLost = !media.ok;
@@ -567,8 +575,12 @@ async function admin(req, env, path) {
 
   if (path === "/api/admin/ping") return json({ ok: true, role: who.role, sections, telegram: !!(env.TELEGRAM_TOKEN && env.TELEGRAM_CHAT_ID) });
   if (path === "/api/admin/telegram-test" && m === "POST") {
-    const tg = await sendTelegram(env, "✅ Al Qasr: Telegram bot ulandi.");
-    return json({ ok: tg.ok, reason: tg.reason });
+    // Har bo'limga bittadan sinov xabari, natijasi alohida qaytadi
+    const topics = await Promise.all(Object.entries(TG_TOPICS).map(async ([topic, name]) => {
+      const tg = await sendTelegram(env, `✅ Al Qasr: "${name}" bo'limi ulandi.`, { topic });
+      return { name, ok: tg.ok, reason: tg.reason };
+    }));
+    return json({ ok: true, topics });
   }
 
   // ---- reservations ----

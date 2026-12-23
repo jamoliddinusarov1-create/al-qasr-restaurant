@@ -421,8 +421,11 @@ $$(".tabs button").forEach(b => b.addEventListener("click", () => {
 }));
 
 $("#tgtest").addEventListener("click", async () => {
-  try { const d = await api("/api/admin/telegram-test", { method: "POST" }); toast("Telegram'ga xabar yuborildi"); }
-  catch (e) { toast("Telegram ishlamadi: token va chat ID ni tekshiring"); }
+  const why = { not_configured: "token yoki chat ID yozilmagan", topic_not_configured: "topic ID yozilmagan" };
+  try {
+    const { topics } = await api("/api/admin/telegram-test", { method: "POST" });
+    toast(topics.map(t => `${t.name}: ${t.ok ? "yuborildi ✓" : why[t.reason] || "ishlamadi (" + t.reason + ")"}`).join(" · "));
+  } catch (e) { toast("Telegram sinovi ishlamadi: " + e.message); }
 });
 
 // Telegramga yetib bormagan yozuvni qayta yuborish

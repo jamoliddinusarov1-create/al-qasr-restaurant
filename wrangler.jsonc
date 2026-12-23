@@ -19,9 +19,10 @@
   // Dashboard'da qo'shilgan o'zgaruvchilar deploy paytida o'chib ketmasin
   "keep_vars": true,
 
-  // Bron xabarlari keladigan Telegram guruh ID si (maxfiy emas).
+  // Telegram guruh ID si va undagi bo'limlar (topic) ID lari (maxfiy emas).
+  // TG_TOPIC_BOOKING = "Bronlar", TG_TOPIC_FEEDBACK = "Murojaatlar". Bo'sh bo'lsa, xabar yuborilmaydi.
   // TELEGRAM_TOKEN va ADMIN_PASSWORD esa faqat Cloudflare'da Secret bo'lib turadi.
-  "vars": { "TELEGRAM_CHAT_ID": "-1005927150544" },
+  "vars": { "TELEGRAM_CHAT_ID": "-1005623613490", "TG_TOPIC_BOOKING": "2", "TG_TOPIC_FEEDBACK": "4" },
 
   "workers_dev": true,
   "preview_urls": false,
@@ -30,6 +31,8 @@
   // Noutbukda ishlatish uchun: D1 baza bilan (npm run dev).
   "env": {
     "local": {
+      // "vars" bu yerga o'zi o'tmaydi, shuning uchun takrorlanadi. .dev.vars dagi qiymat ustun turadi.
+      "vars": { "TELEGRAM_CHAT_ID": "-1005623613490", "TG_TOPIC_BOOKING": "2", "TG_TOPIC_FEEDBACK": "4" },
       "d1_databases": [
         { "binding": "DB", "database_name": "alqasr-db", "database_id": "local-alqasr-db", "migrations_dir": "migrations" }
       ]

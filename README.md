@@ -25,7 +25,7 @@ Saytga quyidagilar qo'shildi (brend rasmi va Yandex xaritadan tashqari hammasi a
 - **Taklif va shikoyatlar** — tur (taklif/shikoyat) tanlanadi, rasm yoki video biriktirsa bo'ladi.
 - **Yandex xarita** — Google o'rniga Yandex xaritasi. Embed va havola `public/js/config.js` da yozilgan (`yandexEmbed`, `yandexLink`).
 
-Bron va taklif/shikoyat Telegram guruhiga boradi, vakansiya arizasi esa bormaydi (nomzodning shaxsiy ma'lumotlari). Guruhda **Topics** yoqilsa, har bo'lim o'z topic'iga tushadi (`.dev.vars` dagi `TG_TOPIC_*` qarang). Taklif va shikoyatlar admin paneldagi **Murojaatlar** bo'limida ham ko'rinadi.
+Bron va taklif/shikoyat Telegram guruhiga boradi, vakansiya arizasi esa bormaydi (nomzodning shaxsiy ma'lumotlari). Bronlar guruhning **Bronlar** topic'iga, taklif va shikoyatlar **Murojaatlar** topic'iga tushadi, **General**'ga hech narsa yuborilmaydi. Topic ID lari `wrangler.jsonc` da: `TG_TOPIC_BOOKING` va `TG_TOPIC_FEEDBACK` (topic ichidagi xabar havolasida `t.me/c/<guruh>/<topic>/<xabar>`, o'rtadagi raqam). ID yozilmagan bo'lsa, xabar yuborilmaydi, yozuv admin panelda qoladi. Taklif va shikoyatlar admin paneldagi **Murojaatlar** bo'limida ham ko'rinadi.
 
 ### Yashirin superadmin
 

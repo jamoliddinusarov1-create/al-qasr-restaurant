@@ -21,10 +21,4 @@ ADMIN_PASSWORD=
 SUPERADMIN_USER=egasi
 SUPERADMIN_PASSWORD=
 
-# --- Telegram guruh bo'limlari (topic / message_thread_id) ---
-# Guruhda "Topics" yoqilgan bo'lsa, har bo'lim uchun topic ID sini yozing.
-# Topic ichida biror xabar yozib, uni "Copy Link" qilsangiz, havola oxiridagi
-# raqam (.../123) o'sha topic ID si bo'ladi. Bo'sh qoldirilsa, umumiy guruhga boradi.
-TG_TOPIC_BOOKING=
-TG_TOPIC_SUGGEST=
-TG_TOPIC_COMPLAINT=
+# Bo'limlar (topic) ID lari wrangler.jsonc da yozilgan: TG_TOPIC_BOOKING va TG_TOPIC_FEEDBACK.
