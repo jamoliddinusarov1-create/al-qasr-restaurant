@@ -265,7 +265,6 @@ const FORMS = {
       `👥 Mehmonlar: ${r.guests}`,
       `🏷 ${TYPES[r.type]}`,
       r.comment ? `💬 ${htmlEsc(r.comment)}` : "",
-      `🌐 Til: ${r.lang.toUpperCase()}`,
     ],
   },
   feedback: {
@@ -275,7 +274,6 @@ const FORMS = {
       r.name ? `👤 ${htmlEsc(r.name)}` : "",
       r.phone ? `📞 ${htmlEsc(r.phone)}` : "",
       r.message ? `💬 ${htmlEsc(r.message)}` : "",
-      `🌐 ${r.lang.toUpperCase()}`,
     ],
   },
 };
